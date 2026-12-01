@@ -1,0 +1,5 @@
+Admin: admin@dinesafe.demo / Admin@123
+
+Customer: hamna@dinesafe.demo / hamna@1234
+
+Vendor: sheheryar@dinesafe.demo / Vendor@123

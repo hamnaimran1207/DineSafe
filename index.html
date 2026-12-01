@@ -1,0 +1,1184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DineSafe — Street Food Hygiene Rating System | Karachi</title>
+<meta name="description" content="DineSafe helps you check hygiene ratings of Karachi street food stalls — official inspections and community ratings, always labelled and never blended.">
+<meta name="theme-color" content="#0A4A44">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%230A5C55' d='M12 2l8 3v6c0 5-3.5 8.5-8 11-4.5-2.5-8-6-8-11V5z'/%3E%3Cpath fill='none' stroke='white' stroke-width='2' stroke-linecap='round' d='M8.5 12l2.5 2.5L16 9.5'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=DM+Sans:opsz,wght@9..40,400..700&display=swap">
+<style>
+
+/* Layout concept: a deep-teal "inspection desk" hero over a calm light workspace. The one bold move is the marigold verified stamp; official ratings are solid, community ratings are outlined, and both are always labelled in words. */
+:root{
+  --bg:#F1F6F3; --surface:#FFFFFF; --surface2:#E6EFEA; --ink:#10231F; --muted:#486059; --line:#D0DED7;
+  --brand:#0A5C55; --brand-ink:#FFFFFF; --brand-soft:#D5EBE5; --hero:#0A4A44; --hero-ink:#EAF6F2; --hero-muted:#A9CFC6;
+  --mark:#F5B301; --mark-ink:#2B2100;
+  --b-excellent:#12803F; --b-good:#1B7690; --b-fair:#A85F00; --b-low:#BF3329; --b-none:#6B7D77;
+  --s1:#0A5C55; --s2:#B0307A; --s3:#3558D6;
+  --shadow:0 1px 2px rgba(16,35,31,.06),0 8px 24px rgba(16,35,31,.07);
+  --f-display:"Bricolage Grotesque","DM Sans",system-ui,sans-serif; --f-body:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0B1815; --surface:#12241F; --surface2:#19302A; --ink:#E5F0EC; --muted:#9BB4AC; --line:#26433B;
+  --brand:#47C7B5; --brand-ink:#04211D; --brand-soft:#163930; --hero:#0E3A35; --hero-ink:#EAF6F2; --hero-muted:#9CC7BD;
+  --b-excellent:#4CC27D; --b-good:#5CBFDB; --b-fair:#E8A23A; --b-low:#F2796E; --b-none:#8DA39C;
+  --s1:#47C7B5; --s2:#E26BB0; --s3:#7F9BFF; --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.3); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0B1815; --surface:#12241F; --surface2:#19302A; --ink:#E5F0EC; --muted:#9BB4AC; --line:#26433B;
+  --brand:#47C7B5; --brand-ink:#04211D; --brand-soft:#163930; --hero:#0E3A35; --hero-ink:#EAF6F2; --hero-muted:#9CC7BD;
+  --b-excellent:#4CC27D; --b-good:#5CBFDB; --b-fair:#E8A23A; --b-low:#F2796E; --b-none:#8DA39C;
+  --s1:#47C7B5; --s2:#E26BB0; --s3:#7F9BFF; --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.3); color-scheme:dark}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 var(--f-body);-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--surface)}
+h1,h2,h3,h4{font-family:var(--f-display);line-height:1.12;margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:clamp(2.2rem,5.4vw,3.8rem);font-weight:700;letter-spacing:-.025em}
+h2{font-size:clamp(1.5rem,3vw,2.05rem);font-weight:700}
+h3{font-size:1.15rem;font-weight:650}
+h4{font-size:1rem;font-weight:650}
+p{margin:0}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:1200px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+:focus-visible{outline:3px solid var(--mark);outline-offset:2px;border-radius:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.muted{color:var(--muted)} .small{font-size:.875rem} .xs{font-size:.78rem}
+.num{font-variant-numeric:tabular-nums}
+
+/* header */
+.site-head{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:var(--surface);border-bottom:1px solid var(--line)}
+.head-row{display:flex;align-items:center;gap:20px;min-height:64px;flex-wrap:wrap;padding-block:8px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+.brand-mark{width:38px;height:38px;border-radius:11px;background:var(--brand);display:grid;place-items:center;color:var(--brand-ink)}
+.brand b{display:block;font:700 1.2rem/1 var(--f-display);letter-spacing:-.02em}
+.brand small{display:block;font-size:.68rem;color:var(--muted);line-height:1.2;margin-top:2px}
+.nav{display:flex;gap:2px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}
+.nav a,.nav button{flex:none;border:0;background:none;text-decoration:none;padding:9px 13px;border-radius:999px;font-weight:550;font-size:.93rem;color:var(--muted);cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+.nav a:hover,.nav button:hover{background:var(--surface2);color:var(--ink)}
+.nav a[aria-current="page"]{background:var(--brand-soft);color:var(--brand)}
+.count{background:var(--mark);color:var(--mark-ink);border-radius:999px;min-width:20px;height:20px;padding:0 6px;font-size:.74rem;font-weight:700;display:inline-grid;place-items:center}
+.who{display:flex;align-items:center;gap:8px}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--brand);color:var(--brand-ink);display:grid;place-items:center;font-weight:700;font-size:.9rem}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1.5px solid transparent;border-radius:12px;padding:11px 18px;font-weight:650;cursor:pointer;text-decoration:none;background:var(--surface2);color:var(--ink);line-height:1.2;transition:transform .12s,background .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{transform:none}
+.btn-primary{background:var(--brand);color:var(--brand-ink)}
+.btn-mark{background:var(--mark);color:var(--mark-ink)}
+.btn-line{background:transparent;border-color:var(--line)}
+.btn-line:hover{border-color:var(--brand)}
+.btn-danger{background:transparent;border-color:var(--b-low);color:var(--b-low)}
+.btn-sm{padding:7px 12px;border-radius:10px;font-size:.88rem}
+.btn[disabled]{opacity:.5;cursor:not-allowed;transform:none}
+.btn svg,.ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* hero */
+#harea.option{background-color: black; text-emphasis-color: white;}
+.hero{background:var(--hero);color:var(--hero-ink);padding-block:clamp(32px,6vw,72px);position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;inset:0;background-image:radial-gradient(circle at 1px 1px,rgba(255,255,255,.08) 1.2px,transparent 0);background-size:22px 22px;pointer-events:none}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(24px,5vw,64px);align-items:center;position:relative;z-index:1}
+.hero .lede{color:var(--hero-muted);font-size:1.12rem;max-width:56ch;margin-top:16px}
+.hero-kicker{display:inline-flex;gap:8px;align-items:center;font-weight:600;font-size:.9rem;color:var(--hero-muted);margin-bottom:14px}
+.searchbar{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;background:var(--surface);color:var(--ink);padding:8px;border-radius:16px;margin-top:26px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.searchbar input,.searchbar select{border:0;background:transparent;padding:12px 12px;min-width:0;border-radius:10px}
+.searchbar input:focus-visible,.searchbar select:focus-visible{outline-offset:-2px}
+.searchbar select{border-left:1px solid var(--line);border-radius:0;max-width:190px}
+.hero .chips{margin-top:16px}
+.hero .chip{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.22);color:var(--hero-ink)}
+.hero .chip:hover{background:rgba(255,255,255,.2)}
+.hero-facts{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:22px;color:var(--hero-muted);font-size:.92rem}
+.hero-facts b{color:var(--hero-ink);font-variant-numeric:tabular-nums}
+.passport{background:var(--surface);color:var(--ink);border-radius:22px;padding:22px;box-shadow:0 20px 50px rgba(0,0,0,.35);position:relative}
+.stamp{z-index:2;position:absolute;right:-10px;top:-22px;width:92px;height:92px;transform:rotate(9deg);filter:drop-shadow(0 4px 6px rgba(0,0,0,.25))}
+.passport .cover{height:92px;border-radius:14px;margin-bottom:14px}
+.pp-two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+
+/* chips, pills, tags */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 14px;font-size:.9rem;font-weight:550;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.chip:hover{border-color:var(--brand)}
+.chip[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px 3px 8px;font-size:.8rem;font-weight:650;line-height:1.4;white-space:nowrap;color:var(--bc,var(--muted));background:color-mix(in srgb,var(--bc,var(--muted)) 14%,var(--surface));border:1px solid color-mix(in srgb,var(--bc,var(--muted)) 35%,transparent)}
+.pill .ic{width:14px;height:14px}
+.band-excellent{--bc:var(--b-excellent)} .band-good{--bc:var(--b-good)} .band-fair{--bc:var(--b-fair)} .band-low{--bc:var(--b-low)} .band-none{--bc:var(--b-none)}
+.src{display:inline-flex;align-items:center;gap:6px;border-radius:8px;padding:3px 9px;font-size:.78rem;font-weight:700}
+.src .ic{width:14px;height:14px}
+.src-official{background:var(--brand);color:var(--brand-ink)}
+.src-community{border:1.5px dashed var(--muted);color:var(--ink)}
+.status{display:inline-flex;align-items:center;gap:6px;border-radius:8px;padding:3px 9px;font-size:.78rem;font-weight:650;background:var(--surface2)}
+.status.pending{background:color-mix(in srgb,var(--b-fair) 16%,var(--surface));color:var(--b-fair)}
+.status.review{background:color-mix(in srgb,var(--b-good) 16%,var(--surface));color:var(--b-good)}
+.status.closed,.status.published,.status.approved{background:color-mix(in srgb,var(--b-excellent) 14%,var(--surface));color:var(--b-excellent)}
+.status.forwarded{background:color-mix(in srgb,var(--s2) 14%,var(--surface));color:var(--s2)}
+.status.held,.status.hidden,.status.suspended,.status.removed{background:color-mix(in srgb,var(--b-low) 14%,var(--surface));color:var(--b-low)}
+
+/* ring + bars */
+.ring{display:block;flex:none}
+.ring text{font-family:var(--f-display);fill:var(--ink)}
+.bar-row{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) 54px;gap:10px;align-items:center;font-size:.88rem;padding:3px 0}
+.bar-row .lbl{color:var(--muted)}
+.track{height:9px;border-radius:99px;background:var(--surface2);overflow:hidden}
+.fill{height:100%;border-radius:99px;background:var(--bc,var(--brand))}
+.val{font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.na{font-size:.78rem;color:var(--muted);font-weight:600}
+.hatch{background:repeating-linear-gradient(135deg,var(--surface2) 0 6px,transparent 6px 12px);border:1px dashed var(--line)}
+
+/* sections / cards */
+.section{padding-block:clamp(36px,6vw,72px)}
+.section.alt{background:var(--surface);border-block:1px solid var(--line)}
+.section-head{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+.section-head p{max-width:60ch;color:var(--muted);margin-top:8px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px}
+.card.pad-lg{padding:26px}
+.elev{box-shadow:var(--shadow)}
+.grid{display:grid;gap:18px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))} .g3{grid-template-columns:repeat(3,minmax(0,1fr))} .g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.trust{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.trust .card{display:flex;flex-direction:column;gap:12px}
+.trust .src{align-self:flex-start;font-size:.85rem;padding:5px 11px}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;counter-reset:s}
+.step{padding:0 18px 0 0;position:relative}
+.step::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--brand);color:var(--brand-ink);font-weight:700;margin-bottom:12px;position:relative;z-index:1}
+.step::after{content:"";position:absolute;top:16px;left:34px;right:2px;height:2px;background:var(--line)}
+.step:last-child::after{display:none}
+.step p{color:var(--muted);font-size:.9rem;margin-top:4px}
+
+/* vendor card */
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:18px}
+.vcard{background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;transition:box-shadow .2s,transform .2s}
+.vcard:hover{box-shadow:var(--shadow);transform:translateY(-2px)}
+.cover{position:relative;display:grid;place-items:center;overflow:hidden;color:#fff;background-size:cover;background-position:center}
+.cover .glyph{font-size:2.6rem;filter:drop-shadow(0 3px 4px rgba(0,0,0,.25))}
+.cover::before{content:"";position:absolute;inset:0;background-image:radial-gradient(circle at 2px 2px,rgba(255,255,255,.28) 1.6px,transparent 0);background-size:16px 16px}
+.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;max-width:none}
+.vcover{height:120px;display:block;text-decoration:none}
+.vbody{padding:16px;display:flex;flex-direction:column;gap:12px;flex:1}
+.vbody h3 a{text-decoration:none}
+.vbody h3 a:hover{text-decoration:underline}
+.vrating{display:flex;gap:12px;align-items:center}
+.vrating .meta{display:flex;flex-direction:column;gap:6px;align-items:flex-start;min-width:0}
+.vlines{list-style:none;margin:0;padding:0;font-size:.85rem;color:var(--muted);display:grid;gap:3px}
+.vfoot{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:12px;border-top:1px solid var(--line);font-size:.85rem}
+.cmp{display:inline-flex;align-items:center;gap:7px;cursor:pointer;font-weight:600}
+.cmp input{width:18px;height:18px;accent-color:var(--brand)}
+.empty-rate{display:flex;align-items:center;gap:10px;border-radius:12px;padding:12px;font-size:.88rem;color:var(--muted);width:100%}
+
+/* explore */
+.explore{display:grid;grid-template-columns:270px minmax(0,1fr);gap:26px;align-items:start;padding-block:28px 60px}
+.filters{position:sticky;top:calc(80px + env(safe-area-inset-top,0px));display:grid;gap:18px}
+.filters fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}
+.filters legend{font-weight:700;margin-bottom:6px;padding:0}
+.results-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.seg{display:inline-flex;background:var(--surface2);border-radius:12px;padding:3px}
+.seg button{border:0;background:none;padding:7px 14px;border-radius:9px;cursor:pointer;font-weight:600;display:inline-flex;gap:6px;align-items:center;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.mapwrap{display:grid;gap:14px}
+.map{width:100%;height:auto;border-radius:18px;border:1px solid var(--line);background:var(--surface)}
+.map .land{fill:var(--surface2)} .map .sea{fill:color-mix(in srgb,var(--b-good) 24%,var(--surface))}
+.map .road{stroke:var(--surface);stroke-width:7;fill:none;stroke-linecap:round} .map .road2{stroke:var(--surface);stroke-width:3;fill:none}
+.map .area{font:600 12px var(--f-body);fill:var(--muted)}
+.pin{cursor:pointer} .pin text{font:700 12px var(--f-body);fill:#fff;text-anchor:middle;pointer-events:none}
+.pin circle{fill:var(--bc);stroke:var(--surface);stroke-width:3}
+.pin[aria-pressed="true"] circle{stroke:var(--ink);stroke-width:3.5}
+.pin:focus-visible{outline:none}.pin:focus-visible circle{stroke:var(--mark);stroke-width:5}
+
+/* forms */
+.form{display:grid;gap:18px}
+.field{display:grid;gap:6px}
+.field>label,.field>.lab{font-weight:650;font-size:.93rem}
+.hint{font-size:.82rem;color:var(--muted)}
+.err{font-size:.84rem;color:var(--b-low);font-weight:600;display:flex;gap:6px;align-items:center}
+input[type=text],input[type=email],input[type=password],input[type=search],input[type=date],select,textarea{width:100%;border:1.5px solid var(--line);background:var(--surface);border-radius:12px;padding:11px 13px;min-width:0}
+textarea{min-height:110px;resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible{border-color:var(--brand);outline-offset:0}
+[aria-invalid="true"]{border-color:var(--b-low)!important}
+.errsum{background:color-mix(in srgb,var(--b-low) 10%,var(--surface));border:1px solid color-mix(in srgb,var(--b-low) 40%,transparent);border-radius:12px;padding:12px 14px;font-size:.9rem}
+.errsum ul{margin:6px 0 0;padding-left:20px}
+.notice{display:flex;gap:12px;align-items:flex-start;border-radius:14px;padding:14px 16px;background:var(--brand-soft);font-size:.92rem}
+.notice .ic{margin-top:2px;color:var(--brand)}
+.notice.warn{background:color-mix(in srgb,var(--b-fair) 12%,var(--surface))}
+.notice.warn .ic{color:var(--b-fair)}
+.checks{display:flex;flex-wrap:wrap;gap:8px}
+.check{position:relative}
+.check input{position:absolute;opacity:0;inset:0;cursor:pointer;margin:0}
+.check span{display:inline-flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:12px;padding:9px 13px;font-weight:550;font-size:.92rem;background:var(--surface)}
+.check span::before{content:"";width:16px;height:16px;border-radius:5px;border:2px solid var(--muted);flex:none;background:var(--surface)}
+.check input:checked+span{border-color:var(--brand);background:var(--brand-soft)}
+.check input:checked+span::before{background:var(--brand) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l4 4 10-10'/%3E%3C/svg%3E") center/12px no-repeat;border-color:var(--brand)}
+.check input:focus-visible+span{outline:3px solid var(--mark);outline-offset:2px}
+.scale{display:grid;grid-template-columns:minmax(0,170px) 1fr;gap:10px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--line)}
+.scale:last-child{border:0}
+.scale .lab{font-size:.92rem;font-weight:600}
+.pickrow{display:flex;gap:6px;flex-wrap:wrap}
+.pick{position:relative}
+.pick input{position:absolute;opacity:0;inset:0;cursor:pointer;margin:0}
+.pick span{display:grid;place-items:center;width:42px;height:38px;border-radius:10px;border:1.5px solid var(--line);font-weight:700;background:var(--surface);font-variant-numeric:tabular-nums}
+.pick input:checked+span{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.pick input:focus-visible+span{outline:3px solid var(--mark);outline-offset:2px}
+.scale-legend{display:flex;justify-content:space-between;font-size:.78rem;color:var(--muted);max-width:290px}
+.thumbs{display:flex;gap:10px;flex-wrap:wrap}
+.thumb{position:relative;width:92px;height:92px;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.thumb button{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;cursor:pointer;display:grid;place-items:center;padding:0}
+.drop{border:2px dashed var(--line);border-radius:14px;padding:18px;text-align:center;color:var(--muted);cursor:pointer;display:block}
+.drop:hover,.drop:focus-within{border-color:var(--brand)}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+
+/* vendor page */
+.crumbs{padding-block:18px 8px;font-size:.88rem;color:var(--muted)}
+.crumbs a{text-decoration:none} .crumbs a:hover{text-decoration:underline}
+.vhero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:22px;align-items:stretch}
+.vhero .cover{min-height:230px;border-radius:20px}
+.vhero .cover .glyph{font-size:4.5rem}
+.gal{display:grid;grid-template-columns:2fr 1fr;gap:8px}
+.gal .cover{min-height:230px;border-radius:14px}
+.gal-side{display:grid;gap:8px}
+.vtitle{display:flex;flex-direction:column;gap:12px;justify-content:center}
+.vtitle h1{font-size:clamp(1.9rem,4vw,2.8rem)}
+.tags{display:flex;gap:8px;flex-wrap:wrap}
+.tag{background:var(--surface2);border-radius:8px;padding:3px 10px;font-size:.85rem;font-weight:600}
+.vlayout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:26px;align-items:start;padding-block:26px 70px}
+.stack{display:grid;gap:22px}
+.rate-panels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.rpanel{border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.rpanel.official{background:var(--surface);border:2px solid var(--brand)}
+.rpanel.community{background:var(--surface);border:2px dashed var(--line)}
+.rpanel .top{display:flex;gap:16px;align-items:center}
+.rpanel dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:.88rem}
+.rpanel dt{color:var(--muted)} .rpanel dd{margin:0;font-weight:600;min-width:0;overflow-wrap:anywhere}
+.conf{display:flex;gap:4px;align-items:center;font-size:.82rem;color:var(--muted)}
+.conf i{width:22px;height:6px;border-radius:3px;background:var(--line)} .conf i.on{background:var(--brand)}
+.why{background:var(--surface2);border-radius:14px;padding:14px 16px;font-size:.92rem;display:grid;gap:6px}
+.practice{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:.92rem}
+.practice:last-child{border:0}
+.practice .ic{width:18px;height:18px}
+.practice .st{margin-left:auto}
+.review{padding:16px 0;border-bottom:1px solid var(--line);display:grid;gap:8px}
+.review:last-child{border:0}
+.review-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.mini{display:flex;flex-wrap:wrap;gap:6px}
+.mini span{font-size:.78rem;background:var(--surface2);border-radius:6px;padding:2px 8px;font-weight:600;font-variant-numeric:tabular-nums}
+.side-card{position:sticky;top:calc(84px + env(safe-area-inset-top,0px));display:grid;gap:16px}
+.kv{display:grid;gap:10px;font-size:.92rem}
+.kv div{display:grid;grid-template-columns:90px 1fr;gap:10px} .kv dt{color:var(--muted)} .kv dd{margin:0;font-weight:550}
+
+/* compare */
+.cmp-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:18px;background:var(--surface)}
+table{border-collapse:collapse;width:100%}
+th,td{padding:12px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line);font-size:.92rem}
+tbody tr:last-child td,tbody tr:last-child th{border-bottom:0}
+thead th{font-family:var(--f-display);font-size:1rem}
+.cmp-table th[scope=row]{color:var(--muted);font-weight:600;min-width:150px;white-space:nowrap}
+.cmp-table td{min-width:200px}
+.tray{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--ink);color:var(--bg);padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));box-shadow:0 -6px 24px rgba(0,0,0,.25)}
+.tray-in{max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.tray .tchip{background:rgba(255,255,255,.14);border-radius:999px;padding:5px 6px 5px 12px;display:inline-flex;gap:6px;align-items:center;font-size:.88rem;font-weight:600}
+.tray .tchip button{border:0;background:rgba(255,255,255,.2);color:inherit;border-radius:50%;width:22px;height:22px;cursor:pointer;display:grid;place-items:center;padding:0}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.85rem}
+.radar text{font:600 11px var(--f-body);fill:var(--muted)}
+
+/* admin */
+.admin{display:grid;grid-template-columns:230px minmax(0,1fr);gap:26px;padding-block:28px 70px;align-items:start}
+.sidenav{display:grid;gap:4px;position:sticky;top:calc(84px + env(safe-area-inset-top,0px))}
+.sidenav button{display:flex;align-items:center;gap:10px;border:0;background:none;text-align:left;padding:10px 12px;border-radius:12px;font-weight:600;cursor:pointer;color:var(--muted)}
+.sidenav button:hover{background:var(--surface2);color:var(--ink)}
+.sidenav button[aria-current="true"]{background:var(--brand);color:var(--brand-ink)}
+.sidenav .count{margin-left:auto}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:2px}
+.kpi b{font:700 2rem/1.1 var(--f-display);font-variant-numeric:tabular-nums}
+.kpi span{color:var(--muted);font-size:.88rem}
+.kpi.alert{border-color:var(--b-fair)}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+.tbl-wrap td,.tbl-wrap th{white-space:nowrap}
+.tbl-wrap td.wrapc{white-space:normal;min-width:220px}
+tr.click{cursor:pointer} tr.click:hover{background:var(--surface2)}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.logrow{display:grid;grid-template-columns:130px minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:.9rem}
+.hbar{display:grid;grid-template-columns:minmax(0,190px) 1fr 30px;gap:10px;align-items:center;font-size:.88rem;padding:4px 0}
+
+/* modal, toast */
+.modal{position:fixed;inset:0;z-index:80;background:rgba(5,16,13,.6);display:grid;place-items:center;padding:16px;overflow:auto}
+.modal-card{background:var(--surface);border-radius:22px;width:min(560px,100%);max-height:calc(100dvh - 32px);overflow:auto;padding:26px;position:relative;box-shadow:0 30px 80px rgba(0,0,0,.4)}
+.modal-card.wide{width:min(760px,100%)}
+.modal-x{position:absolute;right:14px;top:14px;width:36px;height:36px;border-radius:50%;border:0;background:var(--surface2);cursor:pointer;display:grid;place-items:center}
+.tabs{display:flex;gap:4px;background:var(--surface2);padding:4px;border-radius:12px;margin:14px 0}
+.tabs button{flex:1;border:0;background:none;padding:9px;border-radius:9px;font-weight:650;cursor:pointer;color:var(--muted)}
+.tabs button[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:90;display:grid;gap:8px;width:min(480px,calc(100% - 32px))}
+.toast{background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:14px;box-shadow:var(--shadow);display:flex;gap:10px;align-items:flex-start;font-weight:550;animation:pop .25s ease}
+.toast.bad{background:var(--b-low);color:#fff}
+@keyframes pop{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}}
+
+/* footer, spec */
+footer{background:var(--hero);color:var(--hero-muted);font-size:.92rem;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+footer a{color:var(--hero-ink);text-decoration:none}footer a:hover{text-decoration:underline}
+footer h4{color:var(--hero-ink);margin-bottom:12px;font-size:1rem}
+footer .brand{color:var(--hero-ink)}footer .brand small{color:var(--hero-muted)}footer .brand-mark{background:var(--mark);color:var(--mark-ink)}
+.foot-top{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;padding-block:34px;border-bottom:1px solid rgba(255,255,255,.14)}
+.foot-top div{display:flex;gap:12px;align-items:flex-start}.foot-top .ic{width:22px;height:22px;color:var(--mark);margin-top:2px}.foot-top b{display:block;color:var(--hero-ink);margin-bottom:2px}
+.foot-grid{display:grid;grid-template-columns:1.5fr 1fr 1fr 1.3fr;gap:32px;padding-block:36px}
+.foot-grid ul{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+.foot-bottom{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px 24px;padding-block:20px;border-top:1px solid rgba(255,255,255,.14);font-size:.84rem}
+footer .btn-line{border-color:rgba(255,255,255,.3);color:var(--hero-ink)}footer .btn-line:hover{border-color:var(--mark)}
+.spec-row{display:grid;grid-template-columns:70px minmax(0,1fr) auto;gap:14px;padding:14px 0;border-bottom:1px solid var(--line);align-items:start}
+.spec-row:last-child{border:0}
+.spec-id{font:700 .9rem var(--f-display);color:var(--brand);padding-top:2px}
+.spec-row h4{margin-bottom:2px}
+.spec-row p{font-size:.9rem;color:var(--muted)}
+.ok{--bc:var(--b-excellent)} .target{--bc:var(--b-fair)}
+.big-count{display:flex;gap:28px;flex-wrap:wrap}
+.big-count b{font:700 2.4rem/1 var(--f-display)}
+.ref-ok{display:flex;gap:10px;align-items:center}
+
+@media (max-width:980px){
+  .hero-grid,.vhero,.vlayout,.explore,.admin{grid-template-columns:minmax(0,1fr)}
+  .filters,.side-card,.sidenav{position:static}
+  .sidenav{display:flex;overflow-x:auto;gap:6px}.sidenav button{flex:none}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .trust{grid-template-columns:minmax(0,1fr)}
+  .steps{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:24px}.step::after{display:none}
+  .g3,.g4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .foot-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.foot-top{grid-template-columns:minmax(0,1fr)}
+  .passport{margin-top:20px}.stamp{right:6px;top:-30px}
+}
+@media (max-width:640px){
+  .searchbar{grid-template-columns:minmax(0,1fr)}
+  .searchbar select{border-left:0;border-top:1px solid var(--line);max-width:none}
+  .rate-panels,.g2,.g3,.g4,.pp-two{grid-template-columns:minmax(0,1fr)}
+  .gal{grid-template-columns:minmax(0,1fr)}.gal-side{grid-template-columns:1fr 1fr}
+  .bar-row{grid-template-columns:minmax(0,110px) minmax(0,1fr) 46px}
+  .scale{grid-template-columns:minmax(0,1fr)}
+  .spec-row{grid-template-columns:60px minmax(0,1fr)}.spec-row>:last-child{grid-column:2}
+  .logrow{grid-template-columns:minmax(0,1fr)}
+  .brand small{display:none}.foot-grid{grid-template-columns:minmax(0,1fr)}footer .brand small{display:block}
+  .head-row{gap:8px}.nav{order:3;flex-basis:100%}
+  .kpis{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+</style>
+<style>
+/* ===== DineSafe Enhanced v2 — polish layer (pure CSS, no framework) ===== */
+::selection{background:var(--mark);color:var(--mark-ink)}
+html{scrollbar-color:var(--brand) var(--surface2)}
+::-webkit-scrollbar{width:11px;height:11px}::-webkit-scrollbar-track{background:var(--surface2)}::-webkit-scrollbar-thumb{background:var(--brand);border-radius:99px;border:3px solid var(--surface2)}
+.ds-skip{position:fixed;left:16px;top:-60px;z-index:200;background:var(--mark);color:var(--mark-ink);padding:10px 16px;border-radius:10px;font-weight:700;text-decoration:none;transition:top .2s}
+.ds-skip:focus{top:12px}
+#ds-progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--brand),var(--mark));z-index:120}
+.site-head{backdrop-filter:saturate(1.4) blur(10px);transition:box-shadow .25s}
+.site-head.ds-scrolled{box-shadow:0 6px 24px rgba(16,35,31,.12)}
+.hero{background:linear-gradient(120deg,var(--hero),#0d6b5e 55%,var(--hero));background-size:200% 200%;animation:dsHero 14s ease infinite}
+@keyframes dsHero{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+.searchbar{transition:box-shadow .2s,transform .2s}
+.searchbar:focus-within{box-shadow:0 0 0 4px color-mix(in srgb,var(--mark) 55%,transparent),0 14px 34px rgba(0,0,0,.28);transform:translateY(-1px)}
+.btn-primary{background:linear-gradient(135deg,var(--brand),color-mix(in srgb,var(--brand) 72%,#000));box-shadow:0 4px 14px color-mix(in srgb,var(--brand) 35%,transparent)}
+.btn-mark{box-shadow:0 4px 14px rgba(245,179,1,.35)}
+.vcard .cover .glyph{transition:transform .35s ease}
+.vcard:hover .cover .glyph{transform:scale(1.18) rotate(-4deg)}
+.vcard,.card,.kpi{transition:box-shadow .25s,transform .25s,border-color .25s}
+.card:hover{border-color:color-mix(in srgb,var(--brand) 45%,var(--line))}
+.modal-card{animation:dsPop .28s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes dsPop{from{transform:translateY(14px) scale(.97);opacity:0}to{transform:none;opacity:1}}
+.rv{opacity:0;transform:translateY(18px);transition:opacity .55s ease,transform .55s ease}
+.rv.in{opacity:1;transform:none}
+#ds-top{position:fixed;right:18px;bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:70;width:46px;height:46px;border-radius:50%;border:0;background:var(--brand);color:var(--brand-ink);font-size:1.25rem;font-weight:800;cursor:pointer;box-shadow:0 10px 26px rgba(0,0,0,.28);opacity:0;pointer-events:none;transform:translateY(10px);transition:.25s}
+#ds-top.show{opacity:1;pointer-events:auto;transform:none}
+#ds-theme{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--line);background:var(--surface);cursor:pointer;font-size:1.05rem;display:grid;place-items:center;flex:none}
+#ds-theme:hover{border-color:var(--brand)}
+
+/* Compare control on stall cards — prominent pill, highlighted when selected */
+.cmp{background:var(--surface2);border:1.5px solid var(--line);padding:7px 12px;border-radius:999px;transition:.2s}
+.cmp:hover{border-color:var(--brand)}
+.cmp:has(input:checked){background:var(--brand-soft);border-color:var(--brand);color:var(--brand)}
+/* Insights section (injected on Home) */
+.ds-insights{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.ds-bar{display:grid;grid-template-columns:130px 1fr 34px;gap:10px;align-items:center;font-size:.88rem;padding:5px 0}
+.ds-bar .track{height:10px}
+.ds-trend{display:flex;gap:14px;overflow-x:auto;padding-bottom:8px;scroll-snap-type:x mandatory}
+.ds-trend .vcard{min-width:270px;scroll-snap-align:start}
+.ds-demo{margin-top:16px;border:1.5px dashed var(--line);border-radius:14px;padding:14px;background:var(--surface2)}
+.ds-demo b{display:block;margin-bottom:8px}
+.ds-demo .row{display:flex;gap:8px;flex-wrap:wrap}
+.ds-kbd{font-size:.72rem;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:1px 6px;color:var(--muted);background:var(--surface)}
+@media(max-width:980px){.ds-insights{grid-template-columns:1fr}}
+@media print{.site-head,footer,#ds-top,#tray,.tray,#ds-theme{display:none!important}body{background:#fff}.card,.vcard{box-shadow:none!important}}
+@media (prefers-reduced-motion:reduce){.hero{animation:none}.rv{opacity:1;transform:none;transition:none}}
+
+</style>
+</head>
+<body>
+<a class="ds-skip" href="#app">Skip to content</a>
+<div id="ds-progress" aria-hidden="true"></div>
+<header class="site-head">
+  <div class="wrap head-row">
+    <a class="brand" href="#home" aria-label="DineSafe home">
+      <span class="brand-mark"><svg class="ic" viewBox="0 0 24 24" style="width:22px;height:22px"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5L16 9.5"/></svg></span>
+      <span><b>DineSafe</b><small>Street Food Hygiene Rating System</small></span>
+    </a>
+    <nav class="nav" id="nav" aria-label="Main"></nav>
+    <div class="who" id="who"></div>
+  </div>
+</header>
+<main id="app" tabindex="-1"></main>
+<footer id="foot"></footer>
+<div id="tray" class="tray" hidden></div>
+<div id="modal" class="modal" hidden></div>
+<div id="toasts" class="toasts" aria-live="polite"></div>
+<button id="ds-top" type="button" aria-label="Back to top" title="Back to top">&#8593;</button>
+<script>
+/* ============ CONFIG ============ */
+const CRITERIA=[
+  {k:'prep',name:'Preparation area',short:'Prep area',help:'Clean counters, boards and surfaces where food is made.'},
+  {k:'cover',name:'Food covering',short:'Covering',help:'Food, chutneys and sauces covered and protected from dust and flies.'},
+  {k:'waste',name:'Waste disposal',short:'Waste',help:'Covered bin, kept away from food and emptied regularly.'},
+  {k:'utensils',name:'Utensil cleanliness',short:'Utensils',help:'Plates, spoons and tongs washed with clean water between uses.'},
+  {k:'personal',name:'Personal hygiene',short:'Personal',help:'Clean hands and clothing, hair covering, gloves or tongs for handling food.'}
+];
+const PRACTICES=[
+  {k:'gloves',name:'Gloves, tongs or hair covering used'},
+  {k:'covered',name:'Food kept covered'},
+  {k:'water',name:'Clean or filtered water for washing'},
+  {k:'bin',name:'Covered waste bin'},
+  {k:'wash',name:'Handwashing point available'},
+  {k:'utensils',name:'Utensils washed between uses'}
+];
+const REPORT_TYPES=['Uncovered food','Dirty utensils','Improper waste disposal','Unclean preparation area','Poor personal hygiene','Pests near food','Other concern'];
+const CATS=['Chaat','BBQ & Tikka','Biryani & Rice','Rolls & Burgers','Breakfast','Drinks & Juice','Sweets & Falooda','Chai & Snacks'];
+const CAT_STYLE={'Chaat':['🥗','#D1481F','#F2A900'],'BBQ & Tikka':['🍢','#8E2A1B','#E2761B'],'Biryani & Rice':['🍚','#B8791B','#E9B949'],'Rolls & Burgers':['🌯','#2D6A4F','#95B83A'],'Breakfast':['🍳','#C2571A','#F2B84B'],'Drinks & Juice':['🥤','#1B7690','#6CC3A0'],'Sweets & Falooda':['🍨','#A3326F','#EE8FB5'],'Chai & Snacks':['🍵','#5B3A8C','#C27BC4']};
+const AREAS={'Saddar':[330,330],'Clifton':[400,440],'DHA':[580,452],'Lyari':[185,305],'North Nazimabad':[330,125],'Gulshan-e-Iqbal':[520,230],'Korangi':[675,365],'Malir':[690,150]};
+const SOURCES=['Sindh Food Authority','Municipal food inspection','Other recognised authority'];
+const MIN_REVIEWS=3;
+const REPORT_STATUS={pending:'Pending',review:'Under review',closed:'Closed, no action',forwarded:'Forwarded for inspection'};
+const KEY='DineSafe.v2';
+const TODAY=new Date('2026-11-14T12:00:00');
+
+/* ============ HELPERS ============ */
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>(Math.round(n*10)/10).toFixed(1);
+const fmtDate=d=>new Date(d).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+const clean=s=>String(s||'').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'').replace(/\s+\n/g,'\n').trim();
+const IC={
+ check:'<path d="M5 12l4 4 10-10"/>',
+ shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5L16 9.5"/>',
+ alert:'<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.1"/>',
+ dash:'<path d="M6 12h12"/>',
+ search:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
+ pin:'<path d="M12 21s7-6.2 7-11.5A7 7 0 005 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+ users:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><path d="M16 5.5a3 3 0 010 5.5M18 14.5c1.7.8 3 2.6 3 5.5"/>',
+ flag:'<path d="M5 21V4M5 5h11l-2 4 2 4H5"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',
+ x:'<path d="M6 6l12 12M18 6L6 18"/>',
+ list:'<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
+ map:'<path d="M9 4L3 6.5v14L9 18l6 2.5 6-2.5v-14L15 6.5z"/><path d="M9 4v14M15 6.5v14"/>',
+ scale:'<path d="M12 4v16M7 20h10M5 7h14M5 7l-3 7a3.5 3.5 0 006 0zM19 7l-3 7a3.5 3.5 0 006 0z"/>',
+ lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>',
+ clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+ copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2"/>',
+ image:'<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 18l5-5 4 4 3-3 4 4"/>',
+ grid:'<rect x="4" y="4" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1"/>',
+ edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',
+ eye:'<path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+ store:'<path d="M4 9l1.5-5h13L20 9M4 9v11h16V9M4 9c0 2 1.5 3 3 3s3-1 3-3c0 2 1.5 3 3 3s3-1 3-3c0 2 1.5 3 3 3"/>',
+ user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7"/>',
+ out:'<path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/>',
+ file:'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/>'
+};
+const ic=(n,cls='ic')=>`<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${IC[n]||''}</svg>`;
+function cyrb53(str,seed=7){let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0;i<str.length;i++){const ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return (4294967296*(2097151&h2)+(h1>>>0)).toString(36)}
+const hashPw=(email,pw)=>cyrb53(email.toLowerCase()+'||'+pw); /* demo-grade; a real build hashes with bcrypt/argon2 on the server */
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+/* ============ SEED DATA ============ */
+function seed(){
+  const rnd=mulberry(11), day=864e5, now=TODAY.getTime();
+  const iso=d=>new Date(now-d*day).toISOString();
+  const users=[
+    {id:'u0',name:'Admin Desk',email:'admin@dinesafe.demo',role:'admin',pw:hashPw('admin@DineSafe.demo','Admin@123')},
+    {id:'u1',name:'Hamna Imran',email:'hamna@dinesafe.demo',role:'customer',pw:hashPw('hamna@DineSafe.demo','hamna@1234')},
+    {id:'u2',name:'Arham Faraz',email:'arham@dinesafe.demo',role:'customer',pw:hashPw('arham@DineSafe.demo','arham@1234')},
+    {id:'u4',name:'Sheheryar Ahmed Khan',email:'sheheryar@dinesafe.demo',role:'vendor',pw:hashPw('sheheryar@DineSafe.demo','Vendor@123')}
+  ];
+  const P=(...k)=>k;
+  const V=[
+   ['v1','Noor Bun Kabab Stall','Saddar','Near the old tram junction, Saddar','Rolls & Burgers','Egg and chicken bun kebabs cooked fresh on a covered griddle since morning rush.',[4.6,4.4,4.5,4.7,4.6],14,P('gloves','covered','water','bin','wash','utensils'),P('gloves','covered','water','bin'),{score:4.6,scores:{prep:5,cover:4,waste:5,utensils:5,personal:4},source:SOURCES[0],date:'2026-09-18',ref:'SFA-INS-2026-0418',note:'Covered display and separate waste bin observed. Handwashing point was present.'},'u4'],
+   ['v2','Chatkhara Chaat Cart','Clifton','Seaview promenade, Block 4, Clifton','Chaat','Fruit chaat, dahi bhallay and papri chaat served from a shaded cart.',[3.4,2.9,3.2,3.5,3.8],9,P('gloves','water'),[],null,null],
+   ['v3','Gulshan Golgappa Point','Gulshan-e-Iqbal','Opposite Block 13 market, Gulshan-e-Iqbal','Chaat','Golgappay with mint water filtered through a cloth and kept in a lidded container.',[4.2,4.0,3.9,4.3,4.4],11,P('gloves','covered','utensils'),[],null,null],
+   ['v4','Tikka Tonight BBQ','DHA','Khayaban-e-Shahbaz food row, DHA Phase 6','BBQ & Tikka','Chicken tikka and malai boti grilled to order on charcoal.',[4.0,3.8,4.1,4.2,4.0],17,P('gloves','covered','bin','wash','utensils'),P('covered','bin','wash'),{score:4.0,scores:{prep:4,cover:4,waste:4,utensils:4,personal:4},source:SOURCES[1],date:'2026-07-03',ref:'MFI-KHI-07-3321',note:'Raw and cooked meat kept apart. Waste bin lidded but close to the grill.'},null],
+   ['v5','Dastarkhwan Biryani Cart','North Nazimabad','Hyderi market lane, North Nazimabad','Biryani & Rice','Chicken and beef biryani served from a sealed degh through the lunch hour.',[3.7,3.1,3.5,3.9,3.6],8,P('covered','utensils'),[],null,null],
+   ['v6','Sunset Sugarcane Juice','Clifton','Beach Avenue roadside, Clifton','Drinks & Juice','Fresh sugarcane juice pressed in front of you, served over ice.',[2.6,2.4,2.8,2.9,3.1],6,P('water'),[],null,null],
+   ['v7','Halwa Puri Subah Stall','Saddar','Burns Road, near the Urdu Bazaar crossing','Breakfast','Halwa, puri and aloo bhaji from 6 a.m. Fried in small batches, covered between orders.',[4.5,4.3,4.2,4.4,4.6],12,P('gloves','covered','water','bin','utensils'),P('gloves','covered','bin','utensils'),{score:4.6,scores:{prep:5,cover:5,waste:4,utensils:4,personal:5},source:SOURCES[0],date:'2026-10-02',ref:'SFA-INS-2026-0734',note:'Staff wore hair covering and gloves. Frying oil changed daily per stall log.'},null],
+   ['v8','Falooda Junction','Korangi','Korangi Crossing, next to the bus stop','Sweets & Falooda','Rose falooda and kulfi served in washed glass tumblers.',[3.9,4.1,3.6,4.0,3.8],5,P('covered','utensils','wash'),[],null,null],
+   ['v9','Fresh Chai Dhaba','Lyari','Chakiwara road, Lyari','Chai & Snacks','Doodh patti chai and samosas in a busy roadside dhaba.',[3.2,3.0,2.7,3.3,3.5],7,P('water'),[],{score:2.8,scores:{prep:3,cover:3,waste:2,utensils:3,personal:3},source:SOURCES[1],date:'2026-05-21',ref:'MFI-KHI-05-1180',note:'Open waste bucket beside the preparation table. Follow-up inspection recommended.'},null],
+   ['v10','Anda Shami Burger Wala','Malir','Malir Halt market, Malir','Rolls & Burgers','Anda shami burgers and chicken rolls with homemade chutney.',[4.3,4.1,4.4,4.0,4.2],10,P('gloves','covered','bin'),[],null,null],
+   ['v11','Dahi Baray Corner','Gulshan-e-Iqbal','Gulshan Chowrangi, Gulshan-e-Iqbal','Chaat','New corner stall serving dahi baray and chana chaat.',[4.0,4.0,4.0,4.0,4.0],2,P('covered','water','wash'),[],null,null],
+   ['v12','Lyari Seekh Kabab Wala','Lyari','Baghdadi main road, Lyari','BBQ & Tikka','Beef seekh kabab and bihari kabab on a charcoal grill.',[3.8,3.6,3.4,3.9,4.0],6,P('gloves','utensils'),[],null,null]
+  ];
+  const first='Ayesha K.|Bilal R.|Hira S.|Usman A.|Sana M.|Faizan Q.|Maryam T.|Daniyal H.|Zoya P.|Kamran L.|Rabia N.|Talha J.'.split('|');
+  const T={hi:['Vendor wore gloves and a cap, and the chutney stayed in covered containers. Plates were washed in front of me.','Spotless counter and a separate cloth for cash. The bin was covered and emptied while I waited.','Food stayed covered until served and utensils were rinsed in clean water between orders.','One of the cleaner stalls on this road. The washing water looked fresh and was changed often.'],
+    mid:['Food was covered most of the time, but plates were rinsed once in a basin that looked cloudy.','Counter was fine, but the bin was open and close to the food. Okay overall, I would go early in the day.','Hands looked clean, but he handled cash and then bread without washing. Reasonable otherwise.'],
+    lo:['Uncovered trays right next to the road with dust blowing in. Utensils were wiped with the same cloth repeatedly.','Waste bucket was overflowing next to the preparation table. I will wait until this improves.','Flies around the open chutney and no handwashing point in sight.']};
+  const vendors=[],reviews=[];let rid=0;
+  V.forEach((a,i)=>{
+    const [id,name,area,address,cat,desc,tg,n,decl,ver,off,owner]=a;
+    vendors.push({id,name,area,address,cat,desc,images:[],status:'approved',owner:owner||null,created:iso(150-i*9),practices:{declared:decl,verified:ver},official:off?{...off,by:'Admin Desk',at:off.date+'T10:00:00.000Z'}:null});
+    for(let j=0;j<n;j++){
+      const sc={};CRITERIA.forEach((c,ci)=>{sc[c.k]=Math.max(1,Math.min(5,Math.round(tg[ci]+(rnd()-.5)*2.2)))});
+      const avg=Object.values(sc).reduce((x,y)=>x+y,0)/5;
+      const pool=avg>=4?T.hi:avg>=3?T.mid:T.lo;
+      reviews.push({id:'r'+(++rid),vendorId:id,userId:null,userName:first[Math.floor(rnd()*first.length)],scores:sc,text:pool[Math.floor(rnd()*pool.length)],date:iso(2+Math.floor(rnd()*110)),status:'published'});
+    }
+  });
+  reviews.push({id:'r'+(++rid),vendorId:'v2',userId:null,userName:'Anonymous T.',scores:{prep:1,cover:1,waste:1,utensils:1,personal:1},text:'Total scam and fraud, this idiot owner overcharges everyone. Avoid!',date:iso(3),status:'held',reason:'Flagged words: scam, fraud, idiot'});
+  reviews.push({id:'r'+(++rid),vendorId:'v6',userId:null,userName:'Promo B.',scores:{prep:5,cover:5,waste:5,utensils:5,personal:5},text:'Best juice ever, visit www.cheap-juice-deals.example for more.',date:iso(5),status:'held',reason:'Contains a link'});
+  vendors.push({id:'v13',name:'Malir Halwa Nashta Cart',area:'Malir',address:'Malir Cantt road, near the flyover',cat:'Breakfast',desc:'Morning halwa puri cart. Submitted for approval.',images:[],status:'pending',owner:'u4',created:iso(1),practices:{declared:['covered','gloves'],verified:[]},official:null});
+  const reports=[
+    {id:'RPT-1041',vendorId:'v2',userId:'u2',types:['Uncovered food','Dirty utensils'],desc:'Fruit chaat was sitting uncovered in the sun and the same spoon was used for several bowls without rinsing.',date:iso(2),status:'pending',note:'',photo:null,history:[]},
+    {id:'RPT-1042',vendorId:'v6',userId:'u1',types:['Improper waste disposal'],desc:'Used sugarcane husks pile up right next to the press and the ice box.',date:iso(6),status:'review',note:'Asked a field inspector to check this week.',photo:null,history:[]},
+    {id:'RPT-1043',vendorId:'v9',userId:'u2',types:['Unclean preparation area'],desc:'Open bucket of waste beside the chai preparation table, attracting flies.',date:iso(1),status:'pending',note:'',photo:null,history:[]},
+    {id:'RPT-1044',vendorId:'v1',userId:'u1',types:['Poor personal hygiene'],desc:'Vendor handled cash and then buns without wiping his hands.',date:iso(20),status:'closed',note:'Reviewed with the stall owner. Gloves are now in use. No violation found.',photo:null,history:[]},
+    {id:'RPT-1045',vendorId:'v4',userId:'u2',types:['Uncovered food'],desc:'Raw chicken trays left open near the grill during the evening rush.',date:iso(12),status:'forwarded',note:'Forwarded to the municipal inspector for the next scheduled visit.',photo:null,history:[]},
+    {id:'RPT-1046',vendorId:'v5',userId:'u1',types:['Dirty utensils'],desc:'Serving spoons kept in a bucket of cloudy water between orders.',date:iso(4),status:'pending',note:'',photo:null,history:[]}
+  ];
+  const log=[
+    {t:iso(3),who:'Admin Desk',what:'Marked official inspection verified for Halwa Puri Subah Stall (SFA-INS-2026-0734)'},
+    {t:iso(12),who:'Admin Desk',what:'Forwarded RPT-1045 for inspection'},
+    {t:iso(20),who:'Admin Desk',what:'Closed RPT-1044 with no action'},
+    {t:iso(40),who:'Admin Desk',what:'Marked official inspection verified for Noor Bun Kabab Stall (SFA-INS-2026-0418)'}
+  ];
+  return {users,vendors,reviews,reports,log,session:null,seq:{r:rid,rp:1046,v:13,u:10}};
+}
+
+/* ============ STORE + CALCULATIONS ============ */
+let DB; const UI={q:'',cats:[],area:'',official:false,min:0,sort:'best',view:'list',pin:null,compare:[],adminTab:'overview',repFilter:'all',modFilter:'held',verifyId:null,showAll:{},authTab:'in',after:null};
+const DRAFT={review:{},report:{vendorId:'',types:[],desc:'',date:'',photo:null},reg:{name:'',area:'',address:'',cat:'',desc:'',practices:[],images:[]}};
+let storageOK=true;
+function load(){try{const r=localStorage.getItem(KEY);if(r){const d=JSON.parse(r);if(d&&d.vendors&&d.users){DB=d;return}}}catch(e){storageOK=false}DB=seed();save()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(DB));return true}catch(e){storageOK=false;return false}}
+function commit(){const ok=save();if(!ok)toast('Saved for this session only. Your browser is blocking storage.','bad');return ok}
+const me=()=>DB.users.find(u=>u.id===DB.session)||null;
+const vendor=id=>DB.vendors.find(v=>v.id===id);
+const nid=k=>{DB.seq[k]=(DB.seq[k]||0)+1;return DB.seq[k]};
+const pubRevs=v=>DB.reviews.filter(r=>r.vendorId===v.id&&r.status==='published').sort((a,b)=>new Date(b.date)-new Date(a.date));
+function community(v){const rs=pubRevs(v),n=rs.length;if(n<MIN_REVIEWS)return{n,score:null,crit:null,last:rs[0]?.date};const crit={};CRITERIA.forEach(c=>crit[c.k]=rs.reduce((s,r)=>s+r.scores[c.k],0)/n);const score=CRITERIA.reduce((s,c)=>s+crit[c.k],0)/5;return{n,score,crit,last:rs[0].date}}
+function band(s){if(s==null)return{key:'none',label:'No rating',icon:'dash'};if(s>=4.5)return{key:'excellent',label:'Excellent',icon:'shield'};if(s>=3.8)return{key:'good',label:'Good',icon:'check'};if(s>=3)return{key:'fair',label:'Fair',icon:'dash'};return{key:'low',label:'Needs improvement',icon:'alert'}}
+function primary(v){if(v.official)return{type:'official',score:v.official.score};const c=community(v);return c.score!=null?{type:'community',score:c.score}:null}
+const approved=()=>DB.vendors.filter(v=>v.status==='approved');
+const inits=n=>n.split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase();
+
+/* ============ COMPONENTS ============ */
+function ring(score,size=84,type='community'){
+  const b=band(score),r=size/2-7,c=2*Math.PI*r,off=c*(1-(score||0)/5),h=size/2;
+  return `<svg class="ring band-${b.key}" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" role="img" aria-label="${score==null?'No rating':fmt(score)+' out of 5, '+b.label}"><circle cx="${h}" cy="${h}" r="${r}" fill="none" stroke="var(--line)" stroke-width="7"/>${score==null?'':`<circle cx="${h}" cy="${h}" r="${r}" fill="none" stroke="var(--bc)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${off}" transform="rotate(-90 ${h} ${h})"/>`}<text x="${h}" y="${h+(size>70?2:1)}" text-anchor="middle" font-size="${size*.31}" font-weight="700">${score==null?'–':fmt(score)}</text><text x="${h}" y="${h+size*.24}" text-anchor="middle" font-size="${size*.12}" style="fill:var(--muted)">out of 5</text></svg>`}
+const srcTag=t=>t==='official'?`<span class="src src-official">${ic('shield')}Officially verified</span>`:`<span class="src src-community">${ic('users')}Community rated</span>`;
+const bandPill=s=>{const b=band(s);return `<span class="pill band-${b.key}">${ic(b.icon)}${b.label}</span>`};
+const statusPill=(k,l)=>`<span class="status ${k}">${esc(l||k)}</span>`;
+function bar(label,val){const b=band(val);return `<div class="bar-row band-${b.key}"><span class="lbl">${esc(label)}</span>${val==null?'<span class="track hatch" aria-hidden="true"></span><span class="na">N/A</span>':`<span class="track" aria-hidden="true"><span class="fill" style="display:block;width:${val/5*100}%"></span></span><span class="val">${fmt(val)}</span>`}</div>`}
+function cover(v,cls=''){const [e,a,b]=CAT_STYLE[v.cat]||['🍽️','#456','#789'];const img=v.images?.[0];const ok=img&&/^data:image\/jpeg;base64,/.test(img);return `<div class="cover ${cls}" style="background-image:linear-gradient(135deg,${a},${b})">${ok?`<img src="${img}" alt="Photo of ${esc(v.name)}">`:`<span class="glyph" aria-hidden="true">${e}</span>`}</div>`}
+function ratingBlock(v,size=64){
+  const p=primary(v);
+  if(!p)return `<div class="empty-rate hatch"><span>${ic('dash')}</span><span><b>No rating available yet</b><br>Needs ${MIN_REVIEWS} community assessments (${community(v).n} so far).</span></div>`;
+  return `<div class="vrating">${ring(p.score,size,p.type)}<div class="meta">${srcTag(p.type)}${bandPill(p.score)}</div></div>`}
+function vcard(v){
+  const c=community(v),o=v.official,cmp=UI.compare.includes(v.id);
+  return `<article class="vcard"><a class="vcover" href="#vendor-${v.id}" aria-label="Open ${esc(v.name)}" tabindex="-1">${cover(v,'')}</a><div class="vbody">
+  <div><h3><a href="#vendor-${v.id}">${esc(v.name)}</a></h3><p class="small muted">${esc(v.cat)} in ${esc(v.area)}</p></div>
+  ${ratingBlock(v)}
+  <ul class="vlines"><li>${o?`Official: <b>${fmt(o.score)}</b> on ${fmtDate(o.date)}`:'No official inspection on record'}</li><li>${c.score!=null?`Community: <b>${fmt(c.score)}</b> from ${c.n} assessments`:`Community: ${c.n} of ${MIN_REVIEWS} assessments needed`}</li></ul>
+  <div class="vfoot"><span class="muted">${v.practices.verified.length} of ${PRACTICES.length} practices verified</span><label class="cmp"><input type="checkbox" data-act="toggle-compare" data-id="${v.id}" ${cmp?'checked':''}> Compare</label></div></div></article>`}
+function fieldWrap(name,label,input,hint){return `<div class="field"><label for="${name}">${label}</label>${input}${hint?`<p class="hint">${hint}</p>`:''}<p class="err" data-err="${name}" hidden></p></div>`}
+const options=(list,sel,ph)=>`${ph?`<option value="">${ph}</option>`:''}${list.map(x=>`<option ${x===sel?'selected':''}>${esc(x)}</option>`).join('')}`;
+function toast(msg,kind=''){const t=document.createElement('div');t.className='toast '+kind;t.setAttribute('role',kind==='bad'?'alert':'status');t.innerHTML=`${ic(kind==='bad'?'alert':'check')}<span>${esc(msg)}</span>`;$('#toasts').appendChild(t);setTimeout(()=>t.remove(),4600)}
+function openModal(html,wide){const m=$('#modal');m.innerHTML=`<div class="modal-card ${wide?'wide':''}" role="dialog" aria-modal="true">${`<button class="modal-x" data-act="close-modal" aria-label="Close dialog">${ic('x')}</button>`}${html}</div>`;m.hidden=false;document.body.style.overflow='hidden';const f=$('input:not([type=hidden]),select,textarea,button:not(.modal-x)',m);f&&f.focus()}
+function closeModal(){const m=$('#modal');m.hidden=true;m.innerHTML='';document.body.style.overflow='';UI.after=null}
+function showErrors(form,errs){
+  $$('[data-err]',form).forEach(e=>{e.hidden=true;e.textContent=''});$$('[aria-invalid]',form).forEach(e=>e.removeAttribute('aria-invalid'));$('.errsum',form)?.remove();
+  const keys=Object.keys(errs);if(!keys.length)return true;
+  keys.forEach(k=>{const e=$(`[data-err="${k}"]`,form);if(e){e.hidden=false;e.innerHTML=ic('alert')+esc(errs[k])}const i=form.elements[k]||$(`#${k}`,form);if(i&&i.setAttribute)i.setAttribute('aria-invalid','true')});
+  const s=document.createElement('div');s.className='errsum';s.setAttribute('role','alert');s.innerHTML=`<b>Please fix ${keys.length} ${keys.length>1?'items':'item'} before sending:</b><ul>${keys.map(k=>`<li>${esc(errs[k])}</li>`).join('')}</ul>`;form.prepend(s);
+  const first=form.elements[keys[0]]||$(`#${keys[0]}`,form);s.scrollIntoView({block:'center',behavior:'smooth'});first&&first.focus&&setTimeout(()=>first.focus({preventScroll:true}),250);return false}
+async function readImage(file){
+  if(!/^image\/(jpeg|png|webp)$/.test(file.type))throw new Error(`“${file.name}” is not a supported file. Use a JPG, PNG or WebP image.`);
+  if(file.size>6e6)throw new Error(`“${file.name}” is larger than 6 MB.`);
+  const b=new Uint8Array(await file.slice(0,12).arrayBuffer());
+  const jpg=b[0]===0xFF&&b[1]===0xD8,png=b[0]===0x89&&b[1]===0x50&&b[2]===0x4E&&b[3]===0x47,webp=b[0]===0x52&&b[1]===0x49&&b[8]===0x57&&b[9]===0x45;
+  if(!(jpg||png||webp))throw new Error(`“${file.name}” does not look like a real image file.`);
+  const url=URL.createObjectURL(file);
+  try{const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error(`“${file.name}” could not be opened as an image.`));i.src=url});
+    const s=Math.min(1,900/Math.max(img.width,img.height)),cv=document.createElement('canvas');cv.width=Math.round(img.width*s);cv.height=Math.round(img.height*s);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);return cv.toDataURL('image/jpeg',.72)}finally{URL.revokeObjectURL(url)}}
+const thumbs=(arr,act)=>arr.map((u,i)=>`<div class="thumb"><img src="${u}" alt="Selected photo ${i+1}"><button type="button" data-act="${act}" data-i="${i}" aria-label="Remove photo ${i+1}">${ic('x')}</button></div>`).join('');
+const logAct=what=>{DB.log.unshift({t:new Date().toISOString(),who:me()?.name||'System',what})};
+
+/* ============ ROUTING ============ */
+function route(){const h=location.hash.slice(1)||'home';const i=h.indexOf('-');return i>0&&['vendor','report'].includes(h.slice(0,i))?{name:h.slice(0,i),arg:h.slice(i+1)}:{name:h,arg:null}}
+function go(r){if(location.hash.slice(1)===r)render();else location.hash=r}
+
+/* ============ VIEWS ============ */
+function viewHome(){
+  const av=approved(),nOff=av.filter(v=>v.official).length,nRev=DB.reviews.filter(r=>r.status==='published').length;
+  const feat=[...av].filter(v=>v.official&&community(v).score!=null).sort((a,b)=>b.official.score-a.official.score)[0]||av[0];
+  const top=[...av].filter(primary).sort((a,b)=>primary(b).score-primary(a).score||community(b).n-community(a).n).slice(0,4);
+  const c=community(feat),o=feat.official;
+  return `<section class="hero"><div class="wrap hero-grid"><div>
+    <p class="hero-kicker">${ic('pin')}Karachi street food, rated on cleanliness</p>
+    <h1>Know how clean it is before you take a bite.</h1>
+    <p class="lede">Hygiene ratings for street food stalls from two separate sources: official inspections and people who ate there. Each rating is labelled, so you always know what you are looking at.</p>
+    <form class="searchbar" data-form="hero-search" role="search"><label class="sr" for="hq">Search stalls by name, area or food</label><input id="hq" type="search" placeholder="Stall, area or food" autocomplete="off"><label class="sr" for="harea">Area</label><select id="harea"><option value="" style="color : black;">All areas</option>${Object.keys(AREAS).map(a=>`<option>${a}</option>`).join('')}</select><button class="btn btn-mark" type="submit">${ic('search')}Find stalls</button></form>
+    <div class="chips" role="group" aria-label="Browse by food">${CATS.slice(0,6).map(k=>`<button class="chip" data-act="cat-go" data-cat="${esc(k)}">${esc(k)}</button>`).join('')}</div>
+    <p class="hero-facts"><span><b>${av.length}</b> stalls listed</span><span><b>${nOff}</b> with an official inspection</span><span><b>${nRev}</b> community assessments</span></p>
+  </div>
+  <div class="passport elev"><svg class="stamp" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 4l9 6 11-1 5 10 10 5-1 11 6 9-6 9 1 11-10 5-5 10-11-1-9 6-9-6-11 1-5-10-10-5 1-11-6-9 6-9-1-11 10-5 5-10 11 1z" fill="#F5B301"/><circle cx="50" cy="45" r="30" fill="none" stroke="#2B2100" stroke-width="2" stroke-dasharray="3 3"/><path d="M36 50l10 5 20-20" fill="none" stroke="#2B2100" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    ${cover(feat,'')}<h3>${esc(feat.name)}</h3><p class="small muted">${esc(feat.cat)} in ${esc(feat.area)}</p>
+    <div class="pp-two"><div><p class="xs muted" style="margin-bottom:6px">Official inspection</p>${o?`<div class="vrating">${ring(o.score,64)}<div class="meta">${bandPill(o.score)}<span class="xs muted">${fmtDate(o.date)}</span></div></div>`:'—'}</div>
+    <div><p class="xs muted" style="margin-bottom:6px">Community, ${c.n} assessments</p><div class="vrating">${ring(c.score,64)}<div class="meta">${bandPill(c.score)}<span class="xs muted">Not blended</span></div></div></div></div>
+    ${c.crit?CRITERIA.map(k=>bar(k.name,c.crit[k.k])).join(''):''}
+    <a class="btn btn-primary" style="margin-top:14px;width:100%" href="#vendor-${feat.id}">Open full profile</a></div></div></section>
+  <section class="section"><div class="wrap"><div class="section-head"><div><h2>Two ratings. Never blended.</h2><p>Official inspection results and community experiences answer different questions, so they are shown apart and labelled in words on every stall.</p></div></div>
+  <div class="trust"><div class="card">${srcTag('official')}<h3>An inspector checked it</h3><p class="muted">Shown only when an administrator has reviewed the supporting evidence. We display the source, the inspection date and the reference. We never invent missing details.</p></div>
+  <div class="card">${srcTag('community')}<h3>People who ate there said so</h3><p class="muted">The average of published customer assessments across five hygiene criteria. It needs at least ${MIN_REVIEWS} assessments before a score appears, and it is never presented as an inspection result.</p></div>
+  <div class="card"><span class="src" style="background:var(--surface2)">${ic('flag')}Reported concern</span><h3>A concern is not a verdict</h3><p class="muted">Reports go to an administrator for review. They stay unverified, are never shown as a confirmed violation, and do not change a stall's score.</p></div></div></div></section>
+  <section class="section alt"><div class="wrap"><div class="section-head"><div><h2>Cleanest stalls right now</h2><p>Ranked by the rating each stall currently displays. Missing ratings are left out, never counted as zero.</p></div><a class="btn btn-line" href="#explore">See all stalls</a></div><div class="vgrid">${top.map(vcard).join('')}</div></div></section>
+  <section class="section"><div class="wrap"><div class="section-head"><div><h2>What happens to a concern report</h2><p>Every report follows the same path and keeps its status visible to the person who sent it.</p></div></div>
+  <div class="steps"><div class="step"><h4>You report it</h4><p>Pick the stall, tick what you saw and describe it. A photo is optional.</p></div><div class="step"><h4>Pending</h4><p>It waits in the administrator queue, marked as unverified.</p></div><div class="step"><h4>Under review</h4><p>An administrator checks the details and may ask for an inspection.</p></div><div class="step"><h4>Outcome</h4><p>Closed with no action, or forwarded for inspection. You can follow it in My activity.</p></div></div>
+  <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:30px"><a class="btn btn-primary" href="#report">${ic('flag')}Report a concern</a><a class="btn btn-line" href="#register">${ic('store')}Register your stall</a></div></div></section>`}
+
+function filterVendors(){
+  const q=UI.q.trim().toLowerCase();let l=approved();
+  if(q)l=l.filter(v=>[v.name,v.area,v.address,v.cat].join(' ').toLowerCase().includes(q));
+  if(UI.cats.length)l=l.filter(v=>UI.cats.includes(v.cat));
+  if(UI.area)l=l.filter(v=>v.area===UI.area);
+  if(UI.official)l=l.filter(v=>v.official);
+  if(UI.min)l=l.filter(v=>{const p=primary(v);return p&&p.score>=UI.min});
+  const sc=v=>primary(v)?.score??-1;
+  const S={best:(a,b)=>sc(b)-sc(a),reviews:(a,b)=>community(b).n-community(a).n,verified:(a,b)=>(!!b.official-!!a.official)||sc(b)-sc(a),name:(a,b)=>a.name.localeCompare(b.name)};
+  return l.sort(S[UI.sort]||S.best)}
+function viewExplore(){
+  return `<div class="wrap explore"><aside class="filters card" aria-label="Filters"><div class="field"><label for="fq">Search</label><input id="fq" type="search" value="${esc(UI.q)}" placeholder="Name, area or food" autocomplete="off"></div>
+  <fieldset><legend>Food</legend><div class="chips">${CATS.map(k=>`<button class="chip" data-act="cat-toggle" data-cat="${esc(k)}" aria-pressed="${UI.cats.includes(k)}">${esc(k)}</button>`).join('')}</div></fieldset>
+  <div class="field"><label for="farea">Area</label><select id="farea">${options(Object.keys(AREAS),UI.area,'All areas')}</select></div>
+  <div class="field"><label for="fmin">Minimum rating</label><select id="fmin">${[[0,'Any'],[3,'3.0 and above'],[3.8,'3.8 and above (Good)'],[4.5,'4.5 and above (Excellent)']].map(([v,l])=>`<option value="${v}" ${+UI.min===v?'selected':''}>${l}</option>`).join('')}</select></div>
+  <label class="cmp"><input id="foff" type="checkbox" ${UI.official?'checked':''}> Officially verified only</label>
+  <button class="btn btn-line btn-sm" data-act="clear-filters">Clear filters</button></aside>
+  <section aria-live="polite"><div class="results-bar"><h2 id="rcount" style="font-size:1.4rem"></h2><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><label class="sr" for="fsort">Sort by</label><select id="fsort" style="width:auto">${[['best','Best rating'],['verified','Verified first'],['reviews','Most assessed'],['name','Name A to Z']].map(([v,l])=>`<option value="${v}" ${UI.sort===v?'selected':''}>${l}</option>`).join('')}</select><div class="seg" role="group" aria-label="View"><button data-act="view" data-v="list" aria-pressed="${UI.view==='list'}">${ic('grid')}List</button><button data-act="view" data-v="map" aria-pressed="${UI.view==='map'}">${ic('map')}Map</button></div></div></div><div id="results"></div></section></div>`}
+function mapSVG(list){
+  const pos=v=>{const [x,y]=AREAS[v.area]||[400,250];const h=cyrb53(v.id);const a=parseInt(h.slice(0,3),36),b=parseInt(h.slice(3,6),36);return[x+((a%60)-30),y+((b%44)-22)]};
+  return `<svg class="map" viewBox="0 0 800 520" role="group" aria-label="Illustrative map of Karachi with stall pins. Not to scale."><rect class="land" width="800" height="520"/><path class="sea" d="M0 392C90 380 160 430 260 462C340 490 450 506 560 520L0 520Z"/><path class="road" d="M0 250C150 230 300 270 430 300S700 330 800 300"/><path class="road" d="M330 0C320 120 350 220 340 330S380 440 400 480"/><path class="road" d="M520 0C510 120 560 240 600 330S700 450 800 470"/><path class="road2" d="M0 150C200 170 380 140 520 230S720 190 800 120"/><path class="road2" d="M120 520C150 400 190 330 190 250S160 120 190 0"/>
+  ${Object.entries(AREAS).map(([n,[x,y]])=>`<text class="area" x="${x}" y="${y+46}" text-anchor="middle">${n}</text>`).join('')}<text class="area" x="90" y="500" style="font-style:italic">Arabian Sea</text>
+  ${list.map(v=>{const [x,y]=pos(v),p=primary(v),b=band(p?.score);return `<g class="pin band-${b.key}" role="button" tabindex="0" data-act="map-pin" data-id="${v.id}" aria-pressed="${UI.pin===v.id}" aria-label="${esc(v.name)}, ${p?fmt(p.score)+' out of 5':'no rating'}" transform="translate(${x} ${y})"><circle r="17"/><text y="4.5">${p?fmt(p.score):'–'}</text></g>`}).join('')}</svg><p class="xs muted">Illustrative map, not to scale. Pin numbers are the rating each stall displays; open a pin for its source.</p>`}
+function renderResults(){
+  const l=filterVendors(),box=$('#results');if(!box)return;
+  $('#rcount').textContent=`${l.length} ${l.length===1?'stall':'stalls'}`;
+  if(!l.length){box.innerHTML=`<div class="card pad-lg" style="text-align:center"><h3>No stalls match your search</h3><p class="muted" style="margin:8px 0 16px">Try a shorter name, another area, or remove a filter.</p><button class="btn btn-primary" data-act="clear-filters">Clear filters</button></div>`;return}
+  if(UI.view==='map'){const sel=UI.pin&&l.find(v=>v.id===UI.pin);box.innerHTML=`<div class="mapwrap">${mapSVG(l)}${sel?`<div class="vgrid" style="grid-template-columns:minmax(0,420px)">${vcard(sel)}</div>`:'<p class="muted small">Select a pin to see the stall.</p>'}</div>`}
+  else box.innerHTML=`<div class="vgrid">${l.map(vcard).join('')}</div>`}
+
+function explain(v){
+  const c=community(v),o=v.official,n=DB.reports.filter(r=>r.vendorId===v.id).length;let s=[];
+  if(o)s.push(`<p><b>Official score.</b> From an inspection by ${esc(o.source)} on ${fmtDate(o.date)} (reference ${esc(o.ref)}). An administrator reviewed the evidence before marking it verified.</p>`);
+  else s.push(`<p><b>No official inspection on record.</b> Until one is verified, only the community rating below is shown, and it is not an inspection result.</p>`);
+  if(c.crit){const ks=CRITERIA.map(k=>[k.name,c.crit[k.k]]).sort((a,b)=>a[1]-b[1]);s.push(`<p><b>Community score.</b> The average of ${c.n} published assessments on five criteria, each scored 1 to 5 with equal weight. Strongest: ${esc(ks[4][0])} (${fmt(ks[4][1])}). Weakest: ${esc(ks[0][0])} (${fmt(ks[0][1])}). Latest assessment ${fmtDate(c.last)}.</p>`)}
+  else s.push(`<p><b>Community score not shown yet.</b> ${c.n} of ${MIN_REVIEWS} assessments received. A score appears once there are at least ${MIN_REVIEWS}, so one voice cannot define a stall.</p>`);
+  if(n)s.push(`<p><b>Concerns.</b> ${n} community ${n===1?'concern has':'concerns have'} been received. They are unverified reports for administrator review, not confirmed violations, and they do not change either score.</p>`);
+  return s.join('')}
+function viewVendor(id){
+  const v=vendor(id),u=me();
+  if(!v)return `<div class="wrap section"><div class="card pad-lg"><h2>Stall not found</h2><p class="muted" style="margin:8px 0 16px">This stall does not exist or was removed.</p><a class="btn btn-primary" href="#explore">Back to all stalls</a></div></div>`;
+  if(v.status!=='approved'&&!(u&&(u.role==='admin'||u.id===v.owner)))return `<div class="wrap section"><div class="card pad-lg"><h2>This stall is not public yet</h2><p class="muted" style="margin:8px 0 16px">It is waiting for administrator review.</p><a class="btn btn-primary" href="#explore">Back to all stalls</a></div></div>`;
+  const c=community(v),o=v.official,p=primary(v),revs=pubRevs(v),shown=UI.showAll[v.id]?revs:revs.slice(0,6),cmp=UI.compare.includes(v.id);
+  const draft=DRAFT.review[v.id]||{scores:{},text:''},own=u&&u.id===v.owner;
+  const conf=c.n>=10?3:c.n>=5?2:c.n>=MIN_REVIEWS?1:0,confL=['No score yet','Early, few assessments','Growing','Strong'][conf];
+  const gal=v.images.length>1?`<div class="gal">${cover(v,'')}<div class="gal-side">${v.images.slice(1,3).map(im=>cover({...v,images:[im]},'')).join('')}</div></div>`:cover(v,'');
+  return `<div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><a href="#home">Home</a> / <a href="#explore">Stalls</a> / ${esc(v.name)}</nav>
+  <div class="vhero">${gal}<div class="vtitle"><div class="tags"><span class="tag">${esc(v.cat)}</span><span class="tag">${esc(v.area)}</span>${v.status!=='approved'?statusPill(v.status,v.status==='pending'?'Pending review':'Suspended'):''}</div><h1>${esc(v.name)}</h1><p class="muted">${esc(v.desc||'No description has been added for this stall yet.')}</p>${ratingBlock(v,76)}
+  <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-primary" data-act="toggle-compare" data-id="${v.id}" data-btn="1">${ic('scale')}${cmp?'Remove from compare':'Add to compare'}</button><a class="btn btn-line" href="#report-${v.id}">${ic('flag')}Report a concern</a><a class="btn btn-line" href="#review-form" data-act="focus-review">${ic('edit')}Write a review</a></div></div></div>
+  <div class="vlayout"><div class="stack">
+   <section class="card pad-lg" aria-labelledby="hr"><h2 id="hr" style="font-size:1.5rem;margin-bottom:16px">Hygiene rating</h2>
+    <div class="rate-panels"><div class="rpanel official"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">${srcTag('official')}${o?bandPill(o.score):''}</div>
+     ${o?`<div class="top">${ring(o.score,80)}<dl><dt>Source</dt><dd>${esc(o.source)}</dd><dt>Inspected</dt><dd>${fmtDate(o.date)}</dd><dt>Reference</dt><dd>${esc(o.ref)}</dd></dl></div>${CRITERIA.map(k=>bar(k.short,o.scores[k.k])).join('')}${o.note?`<p class="small muted">Inspector note: ${esc(o.note)}</p>`:''}<p class="xs muted">Verified by an administrator on ${fmtDate(o.at)}.</p>`:`<div class="empty-rate hatch" style="flex:1"><span>${ic('dash')}</span><span><b>No official inspection on record</b><br>The system does not estimate one. Community ratings are shown on the right.</span></div>`}</div>
+    <div class="rpanel community"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">${srcTag('community')}${c.score!=null?bandPill(c.score):''}</div>
+     ${c.score!=null?`<div class="top">${ring(c.score,80)}<div style="display:grid;gap:6px"><b>${c.n} assessments</b><span class="conf" aria-label="Confidence: ${confL}">${[1,2,3].map(i=>`<i class="${i<=conf?'on':''}"></i>`).join('')}<span style="margin-left:6px">${confL}</span></span></div></div>${CRITERIA.map(k=>bar(k.short,c.crit[k.k])).join('')}`:`<div class="empty-rate hatch" style="flex:1"><span>${ic('dash')}</span><span><b>Not enough ratings yet</b><br>${c.n} of ${MIN_REVIEWS} assessments. Write the next one and help this stall get a score.</span></div>`}</div></div>
+    <div class="why" style="margin-top:18px"><h4>Why this rating</h4>${explain(v)}</div></section>
+   <section class="card pad-lg" aria-labelledby="hp"><h2 id="hp" style="font-size:1.5rem;margin-bottom:6px">Hygiene practices</h2><p class="muted small" style="margin-bottom:10px">Declared by the vendor. Only practices an administrator has checked against evidence show as verified.</p>
+    ${PRACTICES.map(pr=>{const ver=v.practices.verified.includes(pr.k),dec=v.practices.declared.includes(pr.k);return `<div class="practice">${ic(ver?'shield':dec?'dash':'x')}<span>${esc(pr.name)}</span><span class="st">${ver?'<span class="pill band-excellent">'+ic('shield')+'Verified</span>':dec?'<span class="pill band-fair">'+ic('dash')+'Declared, not verified</span>':'<span class="pill band-none">Not stated</span>'}</span></div>`}).join('')}</section>
+   <section class="card pad-lg" aria-labelledby="hrv"><div class="section-head" style="margin-bottom:6px"><h2 id="hrv" style="font-size:1.5rem">Community reviews <span class="muted num" style="font-weight:500">(${revs.length})</span></h2></div><p class="small muted">Customer experiences, not inspection results.</p>
+    ${shown.length?shown.map(r=>`<article class="review"><div class="review-head"><b>${esc(r.userName)}</b><span class="xs muted">${fmtDate(r.date)}</span></div><div class="mini">${CRITERIA.map(k=>`<span>${k.short} ${r.scores[k.k]}/5</span>`).join('')}</div><p>${esc(r.text)}</p></article>`).join(''):`<div class="empty-rate hatch" style="margin-top:12px"><span>${ic('dash')}</span><span><b>No reviews yet</b><br>Be the first to share what you saw.</span></div>`}
+    ${revs.length>6&&!UI.showAll[v.id]?`<button class="btn btn-line" style="margin-top:12px" data-act="show-all" data-id="${v.id}">Show all ${revs.length} reviews</button>`:''}</section>
+   <section class="card pad-lg" id="review-form" aria-labelledby="wr"><h2 id="wr" style="font-size:1.5rem;margin-bottom:6px">Write a cleanliness review</h2>
+    ${own?`<div class="notice warn">${ic('alert')}<span>You manage this stall, so you cannot review it.</span></div>`:`<p class="muted small" style="margin-bottom:14px">Score what you could see. ${u?'Signed in as '+esc(u.name)+'.':'You will be asked to sign in when you send it.'}</p>
+    <form class="form" data-form="review" data-vid="${v.id}" novalidate>${CRITERIA.map(k=>`<div class="scale"><div><span class="lab">${k.name}</span><p class="hint">${k.help}</p></div><div><div class="pickrow" role="radiogroup" aria-label="${k.name}">${[1,2,3,4,5].map(n=>`<label class="pick"><input type="radio" name="s_${k.k}" value="${n}" ${draft.scores[k.k]==n?'checked':''}><span>${n}</span></label>`).join('')}</div><p class="err" data-err="s_${k.k}" hidden></p></div></div>`).join('')}
+    <div class="scale-legend"><span>1 = unsafe</span><span>5 = spotless</span></div>
+    ${fieldWrap('text','What did you notice?',`<textarea id="text" name="text" maxlength="600" placeholder="Describe what you saw: covered food, clean utensils, handwashing, waste.">${esc(draft.text)}</textarea>`,'Between 15 and 600 characters. Keep it about hygiene.')}
+    <div><button class="btn btn-primary" type="submit">Send review</button></div></form>`}</section>
+  </div>
+  <aside class="side-card"><div class="card"><h3 style="margin-bottom:12px">Stall details</h3><dl class="kv" style="margin:0"><div><dt>Location</dt><dd>${esc(v.address||v.area)}</dd></div><div><dt>Area</dt><dd>${esc(v.area)}</dd></div><div><dt>Food</dt><dd>${esc(v.cat)}</dd></div><div><dt>Listed</dt><dd>${fmtDate(v.created)}</dd></div><div><dt>Practices</dt><dd>${v.practices.verified.length} verified, ${v.practices.declared.length} declared</dd></div></dl></div>
+   <div class="notice">${ic('shield')}<span>Official ratings appear only after an administrator checks the evidence. Customer reports are concerns, not proof.</span></div></aside></div></div>`}
+
+function radar(items){
+  const cx=170,cy=150,R=100,ang=i=>(-90+i*72)*Math.PI/180,pt=(i,r)=>[cx+Math.cos(ang(i))*r,cy+Math.sin(ang(i))*r];
+  const dashes=['','7 4','2 4'],cols=['var(--s1)','var(--s2)','var(--s3)'];
+  let g='';for(let r=1;r<=5;r++)g+=`<polygon points="${CRITERIA.map((_,i)=>pt(i,R*r/5).join(',')).join(' ')}" fill="none" stroke="var(--line)"/>`;
+  g+=CRITERIA.map((c,i)=>{const [x,y]=pt(i,R),[lx,ly]=pt(i,R+22);return `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="var(--line)"/><text x="${lx}" y="${ly+4}" text-anchor="${Math.abs(lx-cx)<8?'middle':lx>cx?'start':'end'}">${c.short}</text>`}).join('');
+  items.forEach((it,k)=>{if(!it.crit)return;const pts=CRITERIA.map((c,i)=>pt(i,R*it.crit[c.k]/5));g+=`<polygon points="${pts.map(p=>p.join(',')).join(' ')}" fill="${cols[k]}" fill-opacity=".12" stroke="${cols[k]}" stroke-width="2.5" stroke-dasharray="${dashes[k]}"/>`+pts.map(([x,y])=>k===0?`<circle cx="${x}" cy="${y}" r="4" fill="${cols[k]}"/>`:k===1?`<rect x="${x-3.6}" y="${y-3.6}" width="7.2" height="7.2" fill="${cols[k]}"/>`:`<path d="M${x} ${y-5}L${x+5} ${y+4}H${x-5}Z" fill="${cols[k]}"/>`).join('')});
+  return `<svg class="radar" viewBox="0 0 340 310" style="width:100%;max-width:420px" role="img" aria-label="Radar chart comparing community hygiene criteria">${g}</svg>`}
+
+function comparePicker(){
+  const sel=UI.compare;
+  const opts=i=>`<option value="">— Choose stall ${i+1} —</option>`+approved().slice().sort((a,b)=>a.name.localeCompare(b.name)).map(v=>`<option value="${v.id}" ${sel[i]===v.id?'selected':''}>${esc(v.name)} (${esc(v.area)})</option>`).join('');
+  return `<div class="card pad-lg" style="margin-bottom:22px"><h2 style="font-size:1.35rem;margin-bottom:6px">Choose stalls to compare</h2><p class="muted small" style="margin-bottom:14px">Apni marzi ke 2 ya 3 stalls dropdown se chunein — comparison foran neeche ban jayegi. Ya Explore page par kisi bhi stall card par “Compare” tick kar dein.</p><div class="g3 grid">${[0,1,2].map(i=>`<div class="field"><label for="cmp${i}">Stall ${i+1}${i===2?' (optional)':''}</label><select id="cmp${i}" data-cmp-slot="${i}">${opts(i)}</select></div>`).join('')}</div><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center"><span class="pill ${sel.length>=2?'band-excellent':'band-fair'}">${sel.length} selected</span><span style="flex:1"></span><button class="btn btn-line btn-sm" data-act="demo-compare">Try an example</button>${sel.length?'<button class="btn btn-line btn-sm" data-act="clear-compare">Clear</button>':''}</div></div>`}
+function viewCompare(){
+  const vs=UI.compare.map(vendor).filter(Boolean);
+  if(vs.length<2)return `<div class="wrap" style="padding-block:28px 70px"><div class="section-head"><div><h1 style="font-size:clamp(1.8rem,4vw,2.6rem)">Compare stalls</h1><p>Har stall ka score uske source ke saath dikhta hai. Missing information kabhi zero nahi gini jati.</p></div></div>${comparePicker()}</div>`;
+  const cs=vs.map(community),mk=['● circle','■ square','▲ triangle'];
+  const row=(l,f)=>`<tr><th scope="row">${l}</th>${vs.map((v,i)=>`<td>${f(v,cs[i],i)}</td>`).join('')}</tr>`;
+  const na=t=>`<div class="empty-rate hatch" style="padding:8px 10px"><span>${esc(t||'Not available')}</span></div>`;
+  return `<div class="wrap" style="padding-block:28px 70px"><div class="section-head"><div><h1 style="font-size:clamp(1.8rem,4vw,2.6rem)">Compare stalls</h1><p>Each score keeps its source. Missing information is shown as not available and is never counted as zero.</p></div><button class="btn btn-line" data-act="clear-compare">Clear comparison</button></div>
+  ${comparePicker()}<div class="cmp-wrap"><table class="cmp-table"><thead><tr><th><span class="sr">Measure</span></th>${vs.map(v=>`<th scope="col"><div class="cover" style="height:70px;border-radius:12px;margin-bottom:10px;background-image:linear-gradient(135deg,${CAT_STYLE[v.cat][1]},${CAT_STYLE[v.cat][2]})"><span class="glyph" style="font-size:1.8rem">${CAT_STYLE[v.cat][0]}</span></div><a href="#vendor-${v.id}">${esc(v.name)}</a><div class="small muted" style="font-weight:400">${esc(v.cat)} in ${esc(v.area)}</div></th>`).join('')}</tr></thead><tbody>
+  ${row('Official inspection',v=>v.official?`<div class="vrating">${ring(v.official.score,60)}<div class="meta">${srcTag('official')}${bandPill(v.official.score)}</div></div><p class="xs muted" style="margin-top:6px">${esc(v.official.source)}, ${fmtDate(v.official.date)}</p>`:na('No official inspection on record'))}
+  ${row('Community score',(v,c)=>c.score!=null?`<div class="vrating">${ring(c.score,60)}<div class="meta">${srcTag('community')}${bandPill(c.score)}</div></div><p class="xs muted" style="margin-top:6px">${c.n} assessments</p>`:na(`Not enough ratings yet (${c.n} of ${MIN_REVIEWS})`))}
+  ${CRITERIA.map(k=>row(k.name,(v,c)=>barNoLabel(c.crit?c.crit[k.k]:null))).join('')}
+  ${row('Practices verified',v=>`${v.practices.verified.length} of ${PRACTICES.length} verified<br><span class="small muted">${v.practices.declared.length} declared by vendor</span>`)}
+  ${row('Latest review',(v,c)=>c.last?fmtDate(c.last):na('No reviews'))}
+  ${row('Recent review',v=>{const r=pubRevs(v)[0];return r?`<span class="small">“${esc(r.text.length>120?r.text.slice(0,117)+'…':r.text)}”</span>`:na('No reviews')})}
+  </tbody></table></div>
+  <div class="card pad-lg" style="margin-top:22px"><h2 style="font-size:1.35rem;margin-bottom:14px">Community criteria, side by side</h2><div style="display:flex;gap:28px;flex-wrap:wrap;align-items:center">${radar(cs)}<div class="legend" style="flex-direction:column;gap:10px">${vs.map((v,i)=>`<span><b style="color:var(--s${i+1})">${mk[i]}</b> ${esc(v.name)} ${cs[i].crit?'':'<span class="muted">(no community score, not drawn)</span>'}</span>`).join('')}<span class="muted small">Scale 1 (centre) to 5 (outer ring). Shapes and line styles separate the stalls without relying on colour.</span></div></div></div></div>`}
+
+/* ============ VIEWS: REPORT / REGISTER / ACCOUNT ============ */
+const barNoLabel=val=>{const b=band(val);return val==null?`<div class="empty-rate hatch" style="padding:6px 10px">Not available</div>`:`<div class="bar-row band-${b.key}" style="grid-template-columns:minmax(0,1fr) 40px"><span class="track" aria-hidden="true"><span class="fill" style="display:block;width:${val/5*100}%"></span></span><span class="val">${fmt(val)}</span></div>`};
+function viewReport(){
+  const d=DRAFT.report,u=me();
+  if(UI.reportDone){const r=DB.reports.find(x=>x.id===UI.reportDone),v=r&&vendor(r.vendorId);
+    return `<div class="wrap section"><div class="card pad-lg elev" style="max-width:660px;margin:auto"><div class="pill band-excellent" style="margin-bottom:14px">${ic('check')}Report received</div><h1 style="font-size:2rem">Thank you. Your concern is with the review team.</h1>
+    <p class="muted" style="margin:12px 0 18px">Your report about <b>${esc(v?.name||'this stall')}</b> is saved with reference <b class="num">${esc(UI.reportDone)}</b> and the status <b>Pending</b>.</p>
+    <div class="notice">${ic('shield')}<span>It stays an <b>unverified concern</b> until an administrator reviews it. It is not shown on the stall page as a violation and does not change any rating.</span></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px"><button class="btn btn-primary" data-go="account">Follow it in My activity</button><button class="btn btn-line" data-act="report-again">Report another concern</button><button class="btn btn-line" data-act="copy" data-text="${esc(UI.reportDone)}">${ic('copy')}Copy reference</button></div></div></div>`}
+  return `<div class="wrap section"><div style="max-width:760px;margin:auto"><h1 style="font-size:clamp(1.9rem,4vw,2.6rem)">Report a hygiene concern</h1><p class="muted" style="margin:10px 0 22px">Tell us what you saw. An administrator reviews every report. A report is a concern for review, not proof of a violation.</p>
+  <form class="card pad-lg form" data-form="report" novalidate>
+   ${fieldWrap('vendorId','Which stall?',`<select id="vendorId" name="vendorId">${`<option value="">Choose a stall</option>`+approved().sort((a,b)=>a.name.localeCompare(b.name)).map(v=>`<option value="${v.id}" ${d.vendorId===v.id?'selected':''}>${esc(v.name)} (${esc(v.area)})</option>`).join('')}</select>`)}
+   <div class="field"><span class="lab" id="tl">What did you see?</span><div class="checks" role="group" aria-labelledby="tl">${REPORT_TYPES.map(t=>`<label class="check"><input type="checkbox" name="types" value="${esc(t)}" ${d.types.includes(t)?'checked':''}><span>${esc(t)}</span></label>`).join('')}</div><p class="err" data-err="types" hidden></p></div>
+   ${fieldWrap('desc','Describe it',`<textarea id="desc" name="desc" maxlength="800" placeholder="What happened, where at the stall, and roughly when?">${esc(d.desc)}</textarea>`,'15 to 800 characters. Describe what you saw, not who you think is to blame.')}
+   ${fieldWrap('date','When did you see it?',`<input id="date" name="date" type="date" max="2026-11-14" value="${d.date||'2026-11-14'}">`)}
+   <div class="field"><span class="lab">Photo (optional)</span><label class="drop" for="photo">${ic('image')} Choose a JPG, PNG or WebP photo, up to 6 MB<input id="photo" type="file" accept="image/jpeg,image/png,image/webp"></label><div class="thumbs" id="photo-prev">${d.photo?thumbs([d.photo],'rm-report-photo'):''}</div><p class="err" data-err="photo" hidden></p></div>
+   <div class="notice">${ic('lock')}<span>${u?`Sending as ${esc(u.name)}. Your name is visible to administrators only.`:'You will be asked to sign in so administrators can follow up. Browsing stays open to everyone.'}</span></div>
+   <div><button class="btn btn-primary" type="submit">${ic('flag')}Send report</button></div></form></div></div>`}
+function viewRegister(){
+  const d=DRAFT.reg,u=me();
+  return `<div class="wrap section"><div style="max-width:820px;margin:auto"><h1 style="font-size:clamp(1.9rem,4vw,2.6rem)">Register your stall</h1><p class="muted" style="margin:10px 0 18px">Add your stall so customers can find it and see its hygiene information.</p>
+  <div class="notice warn" style="margin-bottom:18px">${ic('clock')}<span><b>Submitted information may need administrator review.</b> Your stall stays hidden from the public until it is approved.</span></div>
+  <form class="card pad-lg form" data-form="register" novalidate>
+   <div class="g2 grid">${fieldWrap('r_name','Stall name *',`<input id="r_name" name="r_name" type="text" maxlength="60" value="${esc(d.name)}" autocomplete="off">`)}${fieldWrap('r_cat','Food category *',`<select id="r_cat" name="r_cat">${options(CATS,d.cat,'Choose a category')}</select>`)}</div>
+   <div class="g2 grid">${fieldWrap('r_area','Area *',`<select id="r_area" name="r_area">${options(Object.keys(AREAS),d.area,'Choose an area')}</select>`)}${fieldWrap('r_address','Location or landmark *',`<input id="r_address" name="r_address" type="text" maxlength="120" value="${esc(d.address)}" placeholder="e.g. Next to the bus stop, Block 5">`)}</div>
+   ${fieldWrap('r_desc','About the stall',`<textarea id="r_desc" name="r_desc" maxlength="300" placeholder="What you sell and when you are open.">${esc(d.desc)}</textarea>`,'Optional, up to 300 characters.')}
+   <div class="field"><span class="lab" id="pl">Hygiene practices you follow</span><p class="hint">These show as “Declared” until an administrator verifies them with evidence.</p><div class="checks" role="group" aria-labelledby="pl">${PRACTICES.map(p=>`<label class="check"><input type="checkbox" name="practices" value="${p.k}" ${d.practices.includes(p.k)?'checked':''}><span>${esc(p.name)}</span></label>`).join('')}</div></div>
+   <div class="field"><span class="lab">Photos of your stall (up to 3)</span><label class="drop" for="regimg">${ic('image')} Choose JPG, PNG or WebP photos, up to 6 MB each<input id="regimg" type="file" multiple accept="image/jpeg,image/png,image/webp"></label><div class="thumbs" id="reg-prev">${thumbs(d.images,'rm-reg-photo')}</div><p class="err" data-err="photo" hidden></p></div>
+   <div class="notice">${ic('user')}<span>${u?`Registering as ${esc(u.name)}.`:'You will be asked to sign in or create a vendor account when you submit.'}</span></div>
+   <div><button class="btn btn-primary" type="submit">${ic('store')}Submit for review</button></div></form></div></div>`}
+function viewAccount(){
+  const u=me();
+  if(!u)return `<div class="wrap section"><div class="card pad-lg" style="max-width:560px;margin:auto"><h2>Sign in to see your activity</h2><p class="muted" style="margin:10px 0 18px">Your reviews, reports and stalls appear here.</p><button class="btn btn-primary" data-act="open-auth" data-tab="in">Sign in</button></div></div>`;
+  const myRev=DB.reviews.filter(r=>r.userId===u.id),myRep=DB.reports.filter(r=>r.userId===u.id),myV=DB.vendors.filter(v=>v.owner===u.id);
+  return `<div class="wrap section"><div class="section-head"><div style="display:flex;gap:14px;align-items:center"><span class="avatar" style="width:54px;height:54px;font-size:1.2rem">${inits(u.name)}</span><div><h1 style="font-size:1.9rem">${esc(u.name)}</h1><span class="pill band-good" style="margin-top:4px">${ic('user')}${u.role==='admin'?'Administrator':u.role==='vendor'?'Vendor':'Customer'}</span></div></div><div style="display:flex;gap:10px;flex-wrap:wrap">${u.role==='admin'?`<button class="btn btn-primary" data-go="admin">${ic('grid')}Open admin dashboard</button>`:''}<button class="btn btn-line" data-act="logout">${ic('out')}Sign out</button></div></div>
+  <div class="stack">
+  ${u.role==='vendor'?`<section class="card pad-lg"><div class="section-head" style="margin-bottom:12px"><h2 style="font-size:1.4rem">My stalls</h2><a class="btn btn-primary btn-sm" href="#register">${ic('plus')}Register another stall</a></div>${myV.length?myV.map(v=>{const c=community(v);return `<div class="practice" style="flex-wrap:wrap;gap:14px"><div style="min-width:0;flex:1"><b>${esc(v.name)}</b><div class="small muted">${esc(v.area)}, ${esc(v.cat)}</div></div>${statusPill(v.status,v.status==='approved'?'Approved':v.status==='pending'?'Pending review':'Suspended')}<span class="small">${v.official?`Official ${fmt(v.official.score)}`:'No official rating'} / ${c.score!=null?`Community ${fmt(c.score)}`:`${c.n} of ${MIN_REVIEWS} reviews`}</span><a class="btn btn-line btn-sm" href="#vendor-${v.id}">View page</a></div>`}).join(''):'<p class="muted">You have not registered a stall yet.</p>'}<p class="xs muted" style="margin-top:12px">Profile changes after approval are made by an administrator.</p></section>`:''}
+  <section class="card pad-lg"><h2 style="font-size:1.4rem;margin-bottom:6px">My concern reports</h2>${myRep.length?myRep.map(r=>`<div class="practice" style="align-items:flex-start;flex-wrap:wrap"><div style="min-width:0;flex:1"><b class="num">${r.id}</b> about ${esc(vendor(r.vendorId)?.name||'a stall')}<div class="small muted">${esc(r.types.join(', '))} on ${fmtDate(r.date)}</div>${r.note?`<div class="small" style="margin-top:4px">Admin note: ${esc(r.note)}</div>`:''}</div>${statusPill(r.status,REPORT_STATUS[r.status])}</div>`).join(''):'<p class="muted" style="margin-top:8px">No reports yet.</p>'}</section>
+  <section class="card pad-lg"><h2 style="font-size:1.4rem;margin-bottom:6px">My reviews</h2>${myRev.length?myRev.map(r=>`<div class="practice" style="align-items:flex-start;flex-wrap:wrap"><div style="min-width:0;flex:1"><b>${esc(vendor(r.vendorId)?.name||'')}</b><div class="small">${esc(r.text)}</div><div class="xs muted">${fmtDate(r.date)}</div></div>${statusPill(r.status,r.status==='published'?'Published':r.status==='held'?'Awaiting moderation':r.status==='hidden'?'Hidden':'Removed')}</div>`).join(''):'<p class="muted" style="margin-top:8px">You have not written a review yet.</p>'}</section></div></div>`}
+
+/* ============ ADMIN ============ */
+function adminGate(){return `<div class="wrap section"><div class="card pad-lg elev" style="max-width:560px;margin:auto;text-align:center"><div class="brand-mark" style="margin:0 auto 14px;width:52px;height:52px">${ic('lock')}</div><h1 style="font-size:1.8rem">Administrator sign-in required</h1><p class="muted" style="margin:10px 0 18px">Report review, moderation and verification are available to authenticated administrator accounts only.</p><button class="btn btn-primary" data-act="open-auth" data-tab="in">Sign in as administrator</button></div></div>`}
+const pendingCount=()=>({rep:DB.reports.filter(r=>r.status==='pending').length,mod:DB.reviews.filter(r=>r.status==='held').length,ven:DB.vendors.filter(v=>v.status==='pending').length});
+function viewAdmin(){
+  const u=me();if(!u||u.role!=='admin')return adminGate();
+  const pc=pendingCount(),T=UI.adminTab;
+  const tabs=[['overview','Overview','grid',0],['reports','Concern reports','flag',pc.rep],['vendors','Stalls','store',pc.ven],['moderation','Moderation','eye',pc.mod],['verify','Verification','shield',0],['log','Activity log','list',0]];
+  return `<div class="wrap admin"><nav class="sidenav" aria-label="Admin sections">${tabs.map(([k,l,i,n])=>`<button data-act="admin-tab" data-tab="${k}" ${T===k?'aria-current="true"':''}>${ic(i)}${l}${n?`<span class="count">${n}</span>`:''}</button>`).join('')}</nav><section id="admin-body">${adminBody()}</section></div>`}
+function adminBody(){return({overview:adOverview,reports:adReports,vendors:adVendors,moderation:adModeration,verify:adVerify,log:adLog}[UI.adminTab]||adOverview)()}
+function adOverview(){
+  const pc=pendingCount(),av=approved(),nOff=av.filter(v=>v.official).length;
+  const byType={};REPORT_TYPES.forEach(t=>byType[t]=0);DB.reports.forEach(r=>r.types.forEach(t=>byType[t]=(byType[t]||0)+1));const mx=Math.max(1,...Object.values(byType));
+  const queue=[...DB.reports.filter(r=>r.status==='pending').map(r=>({t:'Report '+r.id,d:`${esc(vendor(r.vendorId)?.name)}: ${esc(r.types.join(', '))}`,a:'reports'})),...DB.reviews.filter(r=>r.status==='held').map(r=>({t:'Held review',d:`${esc(vendor(r.vendorId)?.name)}: ${esc(r.reason||'Needs a check')}`,a:'moderation'})),...DB.vendors.filter(v=>v.status==='pending').map(v=>({t:'New stall',d:esc(v.name)+' awaits approval',a:'vendors'}))];
+  return `<h1 style="font-size:1.9rem;margin-bottom:16px">Admin overview</h1><div class="kpis"><div class="kpi ${pc.rep?'alert':''}"><b>${pc.rep}</b><span>Reports pending</span></div><div class="kpi ${pc.mod?'alert':''}"><b>${pc.mod}</b><span>Reviews held</span></div><div class="kpi ${pc.ven?'alert':''}"><b>${pc.ven}</b><span>Stalls awaiting approval</span></div><div class="kpi"><b>${Math.round(nOff/Math.max(1,av.length)*100)}%</b><span>Stalls with a verified inspection</span></div></div>
+  <div class="g2 grid" style="margin-top:18px"><div class="card"><h3 style="margin-bottom:10px">Needs attention</h3>${queue.length?queue.slice(0,7).map(q=>`<div class="practice"><div style="min-width:0"><b>${q.t}</b><div class="small muted">${q.d}</div></div><button class="btn btn-line btn-sm st" data-act="admin-tab" data-tab="${q.a}">Open</button></div>`).join(''):'<p class="muted">Nothing is waiting. The queue is clear.</p>'}</div>
+  <div class="card"><h3 style="margin-bottom:10px">Reports by concern type</h3>${Object.entries(byType).map(([t,n])=>`<div class="hbar"><span>${esc(t)}</span><span class="track"><span class="fill" style="display:block;width:${n/mx*100}%;background:var(--brand)"></span></span><b class="num">${n}</b></div>`).join('')}</div></div>
+  <div class="card" style="margin-top:18px"><h3 style="margin-bottom:6px">Latest activity</h3>${DB.log.slice(0,5).map(l=>`<div class="logrow"><span class="muted">${fmtDate(l.t)}</span><span><b>${esc(l.who)}</b> ${esc(l.what)}</span></div>`).join('')}</div>`}
+function adReports(){
+  const f=UI.repFilter,list=DB.reports.filter(r=>f==='all'||r.status===f).sort((a,b)=>new Date(b.date)-new Date(a.date));
+  return `<h1 style="font-size:1.9rem;margin-bottom:6px">Concern reports</h1><div class="notice" style="margin-bottom:14px">${ic('shield')}<span>Reports are unverified customer concerns. They are never shown to the public as confirmed violations.</span></div>
+  <div class="toolbar chips">${[['all','All'],...Object.entries(REPORT_STATUS)].map(([k,l])=>`<button class="chip" data-act="rep-filter" data-f="${k}" aria-pressed="${f===k}">${l} <span class="num">${k==='all'?DB.reports.length:DB.reports.filter(r=>r.status===k).length}</span></button>`).join('')}</div>
+  <div class="tbl-wrap"><table><thead><tr><th>Reference</th><th>Stall</th><th>Concern</th><th>Date</th><th>Status</th></tr></thead><tbody>${list.map(r=>`<tr class="click" tabindex="0" data-act="report-open" data-id="${r.id}"><td class="num"><b>${r.id}</b></td><td>${esc(vendor(r.vendorId)?.name)}</td><td>${esc(r.types.join(', '))}</td><td>${fmtDate(r.date)}</td><td>${statusPill(r.status,REPORT_STATUS[r.status])}</td></tr>`).join('')||'<tr><td colspan="5">No reports with this status.</td></tr>'}</tbody></table></div>`}
+function reportModal(id){
+  const r=DB.reports.find(x=>x.id===id),v=vendor(r.vendorId),au=DB.users.find(u=>u.id===r.userId);
+  openModal(`<h2 style="margin-bottom:4px">${r.id}</h2><p class="muted small" style="margin-bottom:14px">${esc(v?.name)} / ${fmtDate(r.date)} / ${esc(au?.name||'Unknown reporter')}</p>
+  <div class="notice warn">${ic('alert')}<span><b>Unverified community report.</b> Not proof of a food-safety violation.</span></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin:14px 0">${r.types.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div><p style="margin-bottom:12px">${esc(r.desc)}</p>${r.photo?`<div class="thumbs" style="margin-bottom:12px"><div class="thumb" style="width:160px;height:120px"><img src="${r.photo}" alt="Photo attached to the report"></div></div>`:''}
+  <form class="form" data-form="report-update" data-id="${r.id}">${fieldWrap('rstatus','Status',`<select id="rstatus" name="rstatus">${Object.entries(REPORT_STATUS).map(([k,l])=>`<option value="${k}" ${r.status===k?'selected':''}>${l}</option>`).join('')}</select>`)}${fieldWrap('rnote','Internal note, shown to the reporter',`<textarea id="rnote" name="rnote" maxlength="400" style="min-height:80px">${esc(r.note)}</textarea>`)}
+  <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-primary" type="submit">Save status</button><a class="btn btn-line" href="#vendor-${r.vendorId}" data-act="close-modal">View stall</a></div></form>`)}
+function adVendors(){
+  return `<h1 style="font-size:1.9rem;margin-bottom:14px">Stalls</h1><div class="tbl-wrap"><table><thead><tr><th>Stall</th><th>Area</th><th>Status</th><th>Official</th><th>Actions</th></tr></thead><tbody>${DB.vendors.map(v=>`<tr><td><b>${esc(v.name)}</b><div class="xs muted">${esc(v.cat)}</div></td><td>${esc(v.area)}</td><td>${statusPill(v.status,v.status==='approved'?'Approved':v.status==='pending'?'Pending review':'Suspended')}</td><td>${v.official?fmt(v.official.score):'None'}</td><td style="display:flex;gap:6px"><button class="btn btn-line btn-sm" data-act="vendor-edit" data-id="${v.id}">${ic('edit')}Edit</button>${v.status==='pending'?`<button class="btn btn-primary btn-sm" data-act="vendor-status" data-id="${v.id}" data-s="approved">Approve</button>`:v.status==='approved'?`<button class="btn btn-danger btn-sm" data-act="vendor-status" data-id="${v.id}" data-s="suspended">Suspend</button>`:`<button class="btn btn-line btn-sm" data-act="vendor-status" data-id="${v.id}" data-s="approved">Restore</button>`}</td></tr>`).join('')}</tbody></table></div>`}
+function vendorModal(id){
+  const v=vendor(id);
+  openModal(`<h2 style="margin-bottom:14px">Edit stall</h2><form class="form" data-form="vendor-edit" data-id="${v.id}" novalidate>
+  ${fieldWrap('e_name','Stall name',`<input id="e_name" name="e_name" type="text" maxlength="60" value="${esc(v.name)}">`)}<div class="g2 grid">${fieldWrap('e_cat','Category',`<select id="e_cat" name="e_cat">${options(CATS,v.cat)}</select>`)}${fieldWrap('e_area','Area',`<select id="e_area" name="e_area">${options(Object.keys(AREAS),v.area)}</select>`)}</div>
+  ${fieldWrap('e_address','Location',`<input id="e_address" name="e_address" type="text" maxlength="120" value="${esc(v.address)}">`)}${fieldWrap('e_desc','Description',`<textarea id="e_desc" name="e_desc" maxlength="300" style="min-height:80px">${esc(v.desc)}</textarea>`)}
+  <div class="field"><span class="lab">Declared practices</span><div class="checks">${PRACTICES.map(p=>`<label class="check"><input type="checkbox" name="e_practices" value="${p.k}" ${v.practices.declared.includes(p.k)?'checked':''}><span>${esc(p.name)}</span></label>`).join('')}</div><p class="hint">Removing a declared practice also removes its verified mark.</p></div>
+  ${v.images.length?`<div class="field"><span class="lab">Photos</span><div class="checks">${v.images.map((im,i)=>`<label class="check"><input type="checkbox" name="e_rmimg" value="${i}"><span><img src="${im}" alt="" style="width:34px;height:34px;object-fit:cover;border-radius:6px">Remove photo ${i+1}</span></label>`).join('')}</div></div>`:''}
+  <div><button class="btn btn-primary" type="submit">Save changes</button></div></form>`,true)}
+function adModeration(){
+  const f=UI.modFilter,L={held:'Held',published:'Published',hidden:'Hidden',removed:'Removed',all:'All'};
+  const list=DB.reviews.filter(r=>f==='all'||r.status===f).sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,60);
+  return `<h1 style="font-size:1.9rem;margin-bottom:6px">Content moderation</h1><p class="muted" style="margin-bottom:14px">New reviews publish straight away unless they contain flagged words or links, in which case they are held for you. Hiding a review removes it from public pages and from scores.</p>
+  <div class="toolbar chips">${Object.entries(L).map(([k,l])=>`<button class="chip" data-act="mod-filter" data-f="${k}" aria-pressed="${f===k}">${l} <span class="num">${k==='all'?DB.reviews.length:DB.reviews.filter(r=>r.status===k).length}</span></button>`).join('')}</div>
+  <div class="tbl-wrap"><table><thead><tr><th>Stall</th><th>Reviewer</th><th>Review</th><th>Status</th><th>Actions</th></tr></thead><tbody>${list.map(r=>`<tr><td>${esc(vendor(r.vendorId)?.name)}</td><td>${esc(r.userName)}</td><td class="wrapc">${esc(r.text)}${r.reason?`<div class="xs" style="color:var(--b-fair)">Flag: ${esc(r.reason)}</div>`:''}</td><td>${statusPill(r.status,r.status)}</td><td style="display:flex;gap:6px">${r.status!=='published'?`<button class="btn btn-primary btn-sm" data-act="mod" data-id="${r.id}" data-to="published">Publish</button>`:''}${r.status!=='hidden'?`<button class="btn btn-line btn-sm" data-act="mod" data-id="${r.id}" data-to="hidden">Hide</button>`:''}${r.status!=='removed'?`<button class="btn btn-danger btn-sm" data-act="mod" data-id="${r.id}" data-to="removed">Remove</button>`:''}</td></tr>`).join('')||'<tr><td colspan="5">Nothing in this view.</td></tr>'}</tbody></table></div>`}
+function adVerify(){
+  const v=UI.verifyId&&vendor(UI.verifyId);
+  return `<h1 style="font-size:1.9rem;margin-bottom:6px">Verification</h1><p class="muted" style="margin-bottom:14px">Information is marked verified only after you have reviewed supporting evidence.</p>
+  <div class="tbl-wrap"><table><thead><tr><th>Stall</th><th>Official inspection</th><th>Practices</th><th></th></tr></thead><tbody>${approved().map(x=>`<tr><td><b>${esc(x.name)}</b></td><td>${x.official?`<span class="pill band-excellent">${ic('shield')}Verified ${fmt(x.official.score)}</span>`:'<span class="pill band-none">Not verified</span>'}</td><td>${x.practices.verified.length} of ${x.practices.declared.length} declared verified</td><td><button class="btn ${UI.verifyId===x.id?'btn-primary':'btn-line'} btn-sm" data-act="verify-select" data-id="${x.id}">Review</button></td></tr>`).join('')}</tbody></table></div>${v?verifyPanel(v):''}`}
+function verifyPanel(v){
+  const o=v.official;
+  return `<div class="card pad-lg" id="vpanel" style="margin-top:18px"><h2 style="font-size:1.4rem;margin-bottom:12px">${esc(v.name)}</h2>
+  <form class="form" data-form="verify" data-id="${v.id}" novalidate>
+   <fieldset style="border:1.5px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:14px"><legend style="font-weight:700;padding:0 6px">1. Supporting evidence (required for both actions)</legend>
+    <div class="g2 grid">${fieldWrap('evRef','Evidence reference',`<input id="evRef" name="evRef" type="text" maxlength="60" placeholder="e.g. SFA-INS-2026-0999" value="${esc(o?.ref||'')}">`,'Certificate, report or case number.')}${fieldWrap('evFile','Evidence file (optional)',`<input id="evFile" name="evFile" type="file" accept="image/jpeg,image/png,image/webp,application/pdf">`,'JPG, PNG, WebP or PDF, up to 6 MB. Only the file name is kept in this prototype.')}</div>
+    ${fieldWrap('evNote','Reviewer note',`<textarea id="evNote" name="evNote" maxlength="300" style="min-height:70px">${esc(o?.note||'')}</textarea>`)}
+    <div class="field"><label class="cmp"><input type="checkbox" id="evOk" name="evOk"> I have reviewed the supporting evidence</label><p class="err" data-err="evOk" hidden></p></div></fieldset>
+   <fieldset style="border:1.5px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:14px"><legend style="font-weight:700;padding:0 6px">2. Official inspection record</legend>
+    <div class="g2 grid">${fieldWrap('vSource','Source',`<select id="vSource" name="vSource">${options(SOURCES,o?.source,'Choose the source')}</select>`)}${fieldWrap('vDate','Inspection date',`<input id="vDate" name="vDate" type="date" max="2026-11-14" value="${o?.date||''}">`)}</div>
+    <div class="g3 grid">${CRITERIA.map(k=>fieldWrap('vs_'+k.k,k.name,`<select id="vs_${k.k}" name="vs_${k.k}"><option value="">Score</option>${[1,2,3,4,5].map(n=>`<option value="${n}" ${(o?.scores[k.k]||0)===n?'selected':''}>${n}</option>`).join('')}</select>`)).join('')}</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-primary" type="submit" name="kind" value="official">${ic('shield')}Mark inspection verified</button>${o?`<button class="btn btn-danger" type="button" data-act="revoke-official" data-id="${v.id}">Revoke verification</button>`:''}</div></fieldset>
+   <fieldset style="border:1.5px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:14px"><legend style="font-weight:700;padding:0 6px">3. Declared hygiene practices</legend>
+    ${v.practices.declared.length?`<div class="checks">${PRACTICES.filter(p=>v.practices.declared.includes(p.k)).map(p=>`<label class="check"><input type="checkbox" name="vp" value="${p.k}" ${v.practices.verified.includes(p.k)?'checked':''}><span>${esc(p.name)}</span></label>`).join('')}</div><div><button class="btn btn-primary" type="submit" name="kind" value="practices">${ic('check')}Save verified practices</button></div>`:'<p class="muted">This vendor has not declared any practices.</p>'}</fieldset></form></div>`}
+function adLog(){return `<h1 style="font-size:1.9rem;margin-bottom:14px">Activity log</h1><div class="card">${DB.log.slice(0,80).map(l=>`<div class="logrow"><span class="muted num">${fmtDate(l.t)} ${new Date(l.t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}</span><span><b>${esc(l.who)}</b> ${esc(l.what)}</span></div>`).join('')}</div>`}
+
+/* ============ REQUIREMENTS PAGE ============ */
+const FR=[
+ ['FR-01','Vendor registration','Registration form with required fields, photos, declared practices and an admin-review notice.',{go:'register'}],
+ ['FR-02','Vendor profile display','Profile shows name, location, category, images and hygiene info. Missing data shows a clear message.',{go:'vendor-v1'}],
+ ['FR-03','Hygiene rating display','Score ring appears only with enough data. Otherwise “Not enough ratings yet”.',{go:'vendor-v11'}],
+ ['FR-04','Rating source distinction','Official uses a solid “Officially verified” tag. Community uses a dashed “Community rated” tag. Never blended.',{go:'vendor-v4'}],
+ ['FR-05','Rating explanation','“Why this rating” panel plus per-criterion bars for both sources.',{go:'vendor-v2'}],
+ ['FR-06','Official inspection details','Source, inspection date and reference shown only when a verified record exists.',{go:'vendor-v7'}],
+ ['FR-07','Customer reviews','Five criterion scores plus written feedback, validated, with a confirmation.',{go:'vendor-v3'}],
+ ['FR-08','Concern reporting','Concern types, description, date and optional photo with a reference number.',{go:'report'}],
+ ['FR-09','Vendor search','Search by name, area or food, plus category, area and rating filters, list and map.',{go:'explore'}],
+ ['FR-10','Vendor comparison','Compare 2 to 3 stalls in a table and radar chart. Missing data is never zero.',{act:'demo-compare'}],
+ ['FR-11','Report review','Admin queue with status filters and detail view.',{tab:'reports'}],
+ ['FR-12','Profile administration','Admins edit details, practices and photos, and approve or suspend stalls.',{tab:'vendors'}],
+ ['FR-13','Content moderation','Held, published, hidden and removed states change public visibility and scores.',{tab:'moderation'}],
+ ['FR-14','Hygiene verification','Evidence reference and confirmation are required before any item is marked verified.',{tab:'verify'}]];
+const NFR=[
+ ['NFR-01','Usability','Home search → results → stall profile is three steps. Search is on the first screen.','ok','Built in',{go:'home'}],
+ ['NFR-02','Performance','All data is local to the page, so results appear instantly. Re-measure after deployment.','target','Verify on deployment',null],
+ ['NFR-03','Security','Admin screens are gated behind an authenticated admin account. There is no admin sign-up.','ok','Built in',{tab:'overview'}],
+ ['NFR-04','Security','Text is length-checked and escaped. Uploads are checked by type and file signature, then re-encoded.','ok','Built in',{go:'report'}],
+ ['NFR-05','Privacy','Passwords are stored hashed and never displayed. A production build must hash on a server.','ok','Built in',null],
+ ['NFR-06','Reliability','Every submission is saved and answered with a success or error message.','ok','Built in',null],
+ ['NFR-07','Data integrity','Reports stay “unverified”. Verification needs evidence and a reviewer confirmation.','ok','Built in',{tab:'verify'}],
+ ['NFR-08','Availability','A static front end has no server to fail. The 99% target depends on hosting.','target','Verify on deployment',null],
+ ['NFR-09','Maintainability','Criteria, practices, categories and report statuses are single config lists.','ok','Built in',null],
+ ['NFR-10','Compatibility','Responsive layout tested at phone and desktop widths, in light and dark.','ok','Built in',null],
+ ['NFR-11','Accessibility','Ratings always show as text with an icon. Focus is visible. Forms have labels.','ok','Built in',null],
+ ['NFR-12','Scalability','Data is stored as keyed collections, so more stalls and reports need no redesign.','ok','Built in',null]];
+const US=[['US-01','Register a vendor profile','FR-01','register'],['US-02','View a vendor profile','FR-02','vendor-v1'],['US-03','Check a hygiene rating','FR-03, FR-04','vendor-v4'],['US-04','Understand a rating','FR-05, FR-06','vendor-v7'],['US-05','Submit a cleanliness review','FR-07','vendor-v3'],['US-06','Report a hygiene concern','FR-08','report'],['US-07','Search for vendors','FR-09','explore'],['US-08','Compare vendors','FR-10','#cmp'],['US-09','Review concern reports','FR-11','#reports'],['US-10','Manage vendor profiles','FR-12','#vendors'],['US-11','Moderate content','FR-13','#moderation'],['US-12','Verify hygiene information','FR-14','#verify']];
+function tryBtn(t,label='Try it'){if(!t)return '';if(t.go)return `<button class="btn btn-line btn-sm" data-go="${t.go}">${label}</button>`;if(t.act)return `<button class="btn btn-line btn-sm" data-act="${t.act}">${label}</button>`;return `<button class="btn btn-line btn-sm" data-act="go-admin" data-tab="${t.tab}">${label}</button>`}
+function viewSpec(){
+  return `<div class="wrap section"><h1 style="font-size:clamp(1.9rem,4vw,2.8rem)">Requirements coverage</h1><p class="muted" style="margin:10px 0 22px;max-width:70ch">How this prototype satisfies the Requirements Engineering document. Every “Try it” button opens the feature. Admin features need the administrator account (sign in with admin@dinesafe.demo).</p>
+  <div class="big-count card" style="margin-bottom:22px"><div><b>14 / 14</b><div class="muted small">Functional requirements</div></div><div><b>12 / 12</b><div class="muted small">User stories</div></div><div><b>10 + 2</b><div class="muted small">Non-functional: 10 built in, 2 verified on deployment</div></div></div>
+  <div class="card pad-lg"><h2 style="font-size:1.4rem;margin-bottom:8px">Functional requirements</h2>${FR.map(r=>`<div class="spec-row"><span class="spec-id">${r[0]}</span><div><h4>${r[1]}</h4><p>${r[2]}</p></div>${tryBtn(r[3])}</div>`).join('')}</div>
+  <div class="card pad-lg" style="margin-top:18px"><h2 style="font-size:1.4rem;margin-bottom:8px">Non-functional requirements</h2>${NFR.map(r=>`<div class="spec-row"><span class="spec-id">${r[0]}</span><div><h4>${r[1]} <span class="pill ${r[3]}" style="margin-left:6px">${r[4]}</span></h4><p>${r[2]}</p></div>${tryBtn(r[5])}</div>`).join('')}</div>
+  <div class="card pad-lg" style="margin-top:18px"><h2 style="font-size:1.4rem;margin-bottom:8px">User stories</h2>${US.map(r=>`<div class="spec-row"><span class="spec-id">${r[0]}</span><div><h4>${r[1]}</h4><p>Implements ${r[2]}</p></div>${r[3][0]==='#'?(r[3]==='#cmp'?tryBtn({act:'demo-compare'}):tryBtn({tab:r[3].slice(1)})):tryBtn({go:r[3]})}</div>`).join('')}</div>
+  <div class="card pad-lg" style="margin-top:18px"><h2 style="font-size:1.4rem;margin-bottom:8px">Items the document asked the team to confirm</h2>
+   <div class="spec-row"><span class="spec-id">8.1</span><div><h4>Account needed to review or report?</h4><p>Yes. Browsing, search and comparison are public. Reviews and reports need an account so administrators can follow up.</p></div></div>
+   <div class="spec-row"><span class="spec-id">8.2</span><div><h4>Rating scale and method</h4><p>Five criteria scored 1 to 5, equal weight, averaged. A community score needs at least ${MIN_REVIEWS} assessments. Bands: 4.5+ Excellent, 3.8+ Good, 3.0+ Fair, below 3.0 Needs improvement.</p></div></div>
+   <div class="spec-row"><span class="spec-id">8.3</span><div><h4>Can vendors edit their own profile?</h4><p>Vendors register and track status. After approval, changes go through an administrator, which keeps verified data trustworthy.</p></div></div>
+   <div class="spec-row"><span class="spec-id">8.4</span><div><h4>Which inspection sources count as reliable?</h4><p>A recognised authority (for example a provincial food authority or municipal inspection) plus an evidence reference reviewed by an administrator.</p></div></div>
+   <div class="spec-row"><span class="spec-id">8.5</span><div><h4>Performance and availability targets</h4><p>Kept as targets (3 s at 95%, 99% monthly) to be measured on the deployed system.</p></div></div></div></div>`}
+
+function foot(){
+  const ms=window.__renderMs;
+  return `<div class="wrap"><div class="foot-top"><div>${ic('shield')}<span><b>Two sources, always labelled</b>Official inspections and community ratings are never blended.</span></div><div>${ic('flag')}<span><b>Reports are concerns, not verdicts</b>Every report is reviewed by an administrator before anything changes.</span></div><div>${ic('check')}<span><b>No guessing</b>Missing ratings and dates are shown as unavailable, never invented.</span></div></div>
+  <div class="foot-grid"><div><div class="brand" style="margin-bottom:14px"><span class="brand-mark">${ic('shield')}</span><span><b>DineSafe</b><small>Street Food Hygiene Rating System</small></span></div><p style="max-width:42ch">Helping people in Karachi choose street food on cleanliness, not just popularity.</p></div>
+  <div><h4>Explore</h4><ul><li><a href="#explore">All stalls</a></li><li><a href="#compare">Compare stalls</a></li><li><a href="#report">Report a concern</a></li></ul></div>
+  <div><h4>Your account</h4><ul><li><a href="#register">Register your stall</a></li><li><a href="#account">My activity</a></li><li><a href="#admin">Administrator area</a></li></ul></div>
+  <div><h4>About DineSafe</h4><ul><li>Software Engineering</li><li>Dept. of Computer Science, FoIT</li><li>Salim Habib University</li></ul><p class="xs" style="margin-top:12px;line-height:1.7">Hamna Imran (F25CSC040)<br>Arham Faraz (F25CSC042)<br>Sheheryar Ahmed Khan (F25CSC043)</p></div></div>
+  <div class="foot-bottom"><span>© 2026 DineSafe project team. ${storageOK?'':' Storage is blocked, so changes last for this visit only.'}</span><span style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">${ms?`<span class="xs num">Page rendered in ${ms} ms</span>`:''}<button class="btn btn-line btn-sm" data-act="to-top">Back to top</button></span></div></div>`}
+
+let lastHash=null;
+/* ============ AUTH ============ */
+function snapshotDrafts(){
+  const fr=$('form[data-form=report]'),fg=$('form[data-form=register]'),fv=$('form[data-form=review]');
+  if(fr){const d=DRAFT.report;d.vendorId=val(fr,'vendorId');d.types=new FormData(fr).getAll('types');d.desc=val(fr,'desc');d.date=val(fr,'date')}
+  if(fg){const d=DRAFT.reg;d.name=val(fg,'r_name');d.cat=val(fg,'r_cat');d.area=val(fg,'r_area');d.address=val(fg,'r_address');d.desc=val(fg,'r_desc');d.practices=new FormData(fg).getAll('practices')}
+  if(fv){DRAFT.review[fv.dataset.vid]={scores:Object.fromEntries(CRITERIA.map(c=>[c.k,fv.elements['s_'+c.k].value])),text:val(fv,'text')}}
+}
+
+function authHTML(){
+  const t=UI.authTab;
+  return `<h2 style="margin-bottom:4px">${t==='in'?'Sign in':'Create an account'}</h2><p class="muted small">Browsing is open to everyone. An account is needed to review, report or register a stall.</p>
+  <div class="tabs" role="tablist"><button role="tab" data-act="auth-tab" data-tab="in" aria-selected="${t==='in'}">Sign in</button><button role="tab" data-act="auth-tab" data-tab="up" aria-selected="${t==='up'}">Create account</button></div>
+  ${t==='in'?`<form class="form" data-form="signin" novalidate>${fieldWrap('a_email','Email','<input id="a_email" name="a_email" type="email" autocomplete="username">')}${fieldWrap('a_password','Password','<input id="a_password" name="a_password" type="password" autocomplete="current-password">')}<button class="btn btn-primary" type="submit">Sign in</button></form>`
+  :`<form class="form" data-form="signup" novalidate>${fieldWrap('a_name','Full name','<input id="a_name" name="a_name" type="text" maxlength="50" autocomplete="name">')}${fieldWrap('a_email','Email','<input id="a_email" name="a_email" type="email" autocomplete="username">')}${fieldWrap('a_password','Password','<input id="a_password" name="a_password" type="password" autocomplete="new-password">','At least 8 characters with a letter and a number.')}
+   <div class="field"><span class="lab">I am a</span><div class="checks"><label class="check"><input type="radio" name="a_role" value="customer" checked><span>Customer</span></label><label class="check"><input type="radio" name="a_role" value="vendor"><span>Stall owner</span></label></div></div><button class="btn btn-primary" type="submit">Create account</button></form>`}`}
+function openAuth(o={}){UI.authTab=o.tab||'in';const after=o.after||null;openModal(authHTML());UI.after=after}
+
+/* ============ FORM HANDLERS ============ */
+const val=(f,n)=>clean(f.elements[n]?.value);
+const FORM={
+ 'hero-search'(f){UI.q=clean($('#hq').value);UI.area=$('#harea').value;UI.cats=[];go('explore')},
+ signin(f){
+  const e={},email=val(f,'a_email').toLowerCase(),pw=f.elements.a_password.value;
+  if(!/^\S+@\S+\.\S+$/.test(email))e.a_email='Enter a valid email address.';if(!pw)e.a_password='Enter your password.';
+  if(Object.keys(e).length)return showErrors(f,e);
+  const u=DB.users.find(x=>x.email.toLowerCase()===email&&x.pw===hashPw(email,pw));
+  if(!u)return showErrors(f,{a_password:'Email or password is incorrect.'});
+  DB.session=u.id;commit();snapshotDrafts();const a=UI.after;closeModal();toast(`Signed in as ${u.name}.`);render();a&&a()},
+ signup(f){
+  const e={},name=val(f,'a_name'),email=val(f,'a_email').toLowerCase(),pw=f.elements.a_password.value,role=f.elements.a_role.value==='vendor'?'vendor':'customer';
+  if(name.length<2)e.a_name='Enter your full name.';if(!/^\S+@\S+\.\S+$/.test(email))e.a_email='Enter a valid email address.';else if(DB.users.some(u=>u.email.toLowerCase()===email))e.a_email='An account with this email already exists. Sign in instead.';
+  if(pw.length<8||!/[A-Za-z]/.test(pw)||!/\d/.test(pw))e.a_password='Use at least 8 characters with a letter and a number.';
+  if(Object.keys(e).length)return showErrors(f,e);
+  const u={id:'u'+nid('u'),name,email,role,pw:hashPw(email,pw)};DB.users.push(u);DB.session=u.id;commit();snapshotDrafts();const a=UI.after;closeModal();toast(`Welcome, ${name.split(' ')[0]}. Your account is ready.`);render();a&&a()},
+ review(f){
+  const v=vendor(f.dataset.vid),u=me(),e={},scores={};
+  CRITERIA.forEach(c=>{const x=f.elements['s_'+c.k].value;if(!x)e['s_'+c.k]='Choose a score for '+c.name.toLowerCase()+'.';else scores[c.k]=+x});
+  const text=val(f,'text');if(!text)e.text='Write a short review. An empty review cannot be sent.';else if(text.length<15)e.text=`Add a little more detail (${text.length} of 15 characters).`;
+  DRAFT.review[v.id]={scores:Object.fromEntries(CRITERIA.map(c=>[c.k,f.elements['s_'+c.k].value])),text};
+  if(Object.keys(e).length)return showErrors(f,e);
+  if(!u)return openAuth({after:()=>{render()}});
+  if(u.id===v.owner)return toast('You cannot review your own stall.','bad');
+  const bad=text.match(/\b(scam|fraud|idiot|stupid|fake)\b/ig),link=/(https?:\/\/|www\.)/i.test(text);
+  const held=!!(bad||link);
+  DB.reviews.push({id:'r'+nid('r'),vendorId:v.id,userId:u.id,userName:u.name.split(' ')[0]+' '+(u.name.split(' ')[1]||'')[0]+'.',scores,text,date:new Date().toISOString(),status:held?'held':'published',reason:held?(link?'Contains a link':'Flagged words: '+[...new Set(bad.map(x=>x.toLowerCase()))].join(', ')):''});
+  delete DRAFT.review[v.id];commit();
+  toast(held?'Review received. It is waiting for a moderator before it appears.':'Review received and published. Thank you.');render();$('#review-form')?.scrollIntoView({block:'center'})},
+ report(f){
+  const d=DRAFT.report,e={};d.vendorId=val(f,'vendorId');d.types=new FormData(f).getAll('types');d.desc=val(f,'desc');d.date=val(f,'date');
+  if(!d.vendorId)e.vendorId='Choose the stall you are reporting.';if(!d.types.length)e.types='Tick at least one thing you saw.';
+  if(d.desc.length<15)e.desc=d.desc?`Add a little more detail (${d.desc.length} of 15 characters).`:'Describe what you saw.';
+  if(!d.date||new Date(d.date)>TODAY)e.date='Choose a date that is not in the future.';
+  if(Object.keys(e).length)return showErrors(f,e);
+  const u=me();if(!u)return openAuth({after:()=>render()});
+  const id='RPT-'+nid('rp');DB.reports.push({id,vendorId:d.vendorId,userId:u.id,types:d.types,desc:d.desc,date:new Date(d.date+'T12:00:00').toISOString(),status:'pending',note:'',photo:d.photo,history:[]});
+  commit();UI.reportDone=id;DRAFT.report={vendorId:'',types:[],desc:'',date:'',photo:null};render()},
+ register(f){
+  const d=DRAFT.reg,e={};d.name=val(f,'r_name');d.cat=val(f,'r_cat');d.area=val(f,'r_area');d.address=val(f,'r_address');d.desc=val(f,'r_desc');d.practices=new FormData(f).getAll('practices');
+  if(d.name.length<3)e.r_name=d.name?'Stall name needs at least 3 characters.':'Enter the stall name.';if(!d.cat)e.r_cat='Choose a food category.';if(!d.area)e.r_area='Choose the area.';if(d.address.length<5)e.r_address=d.address?'Add a more specific location.':'Enter the location or a landmark.';
+  if(Object.keys(e).length)return showErrors(f,e);
+  const u=me();if(!u)return openAuth({tab:'up',after:()=>render()});
+  if(u.role==='admin')return toast('Administrators cannot register stalls. Use a vendor account.','bad');
+  if(u.role==='customer'){u.role='vendor'}
+  const id='v'+nid('v');DB.vendors.push({id,name:d.name,area:d.area,address:d.address,cat:d.cat,desc:d.desc,images:d.images.slice(0,3),status:'pending',owner:u.id,created:new Date().toISOString(),practices:{declared:d.practices,verified:[]},official:null});
+  logAct(`Stall “${d.name}” submitted for approval`);commit();DRAFT.reg={name:'',area:'',address:'',cat:'',desc:'',practices:[],images:[]};
+  toast('Stall saved. It will appear publicly once an administrator approves it.');go('account')},
+ 'report-update'(f){
+  const r=DB.reports.find(x=>x.id===f.dataset.id);r.status=f.elements.rstatus.value;r.note=val(f,'rnote');logAct(`Set ${r.id} to “${REPORT_STATUS[r.status]}”`);commit();closeModal();toast(`${r.id} updated to ${REPORT_STATUS[r.status]}.`);render()},
+ 'vendor-edit'(f){
+  const v=vendor(f.dataset.id),e={},name=val(f,'e_name'),address=val(f,'e_address');
+  if(name.length<3)e.e_name='Stall name needs at least 3 characters.';if(address.length<5)e.e_address='Add a more specific location.';
+  if(Object.keys(e).length)return showErrors(f,e);
+  const fd=new FormData(f),decl=fd.getAll('e_practices'),rm=fd.getAll('e_rmimg').map(Number);
+  Object.assign(v,{name,address,cat:val(f,'e_cat'),area:val(f,'e_area'),desc:val(f,'e_desc')});v.practices.declared=decl;v.practices.verified=v.practices.verified.filter(k=>decl.includes(k));v.images=v.images.filter((_,i)=>!rm.includes(i));
+  logAct(`Updated stall details for ${v.name}`);commit();closeModal();toast('Stall updated. The profile now shows the new details.');render()},
+ verify(f,ev){
+  const kind=ev.submitter?.value,v=vendor(f.dataset.id),e={},ref=val(f,'evRef');
+  if(!ref)e.evRef='Enter the evidence reference before verifying.';if(!f.elements.evOk.checked)e.evOk='Confirm that you reviewed the supporting evidence.';
+  const file=f.elements.evFile.files[0];if(file&&(!/^(image\/(jpeg|png|webp)|application\/pdf)$/.test(file.type)||file.size>6e6))e.evFile='Evidence must be a JPG, PNG, WebP or PDF up to 6 MB.';
+  if(kind==='official'){
+    const src=val(f,'vSource'),date=val(f,'vDate'),scores={};
+    if(!src)e.vSource='Choose the inspection source.';if(!date)e.vDate='Enter the inspection date.';else if(new Date(date)>TODAY)e.vDate='Inspection date cannot be in the future.';
+    CRITERIA.forEach(c=>{const x=f.elements['vs_'+c.k].value;if(!x)e['vs_'+c.k]='Score required.';else scores[c.k]=+x});
+    if(Object.keys(e).length)return showErrors(f,e);
+    const score=CRITERIA.reduce((s,c)=>s+scores[c.k],0)/5;v.official={score,scores,source:src,date,ref,note:val(f,'evNote'),by:me().name,at:new Date().toISOString()};
+    logAct(`Marked official inspection verified for ${v.name} (${ref})`);commit();toast(`Verified. ${v.name} now shows an official score of ${fmt(score)}.`);render()}
+  else{
+    if(Object.keys(e).length)return showErrors(f,e);
+    v.practices.verified=new FormData(f).getAll('vp');logAct(`Verified ${v.practices.verified.length} practices for ${v.name} (${ref})`);commit();toast('Verified practices saved.');render()}}
+};
+
+/* ============ ACTIONS ============ */
+function syncCompare(){
+  $$('[data-act="toggle-compare"]').forEach(el=>{const on=UI.compare.includes(el.dataset.id);if(el.type==='checkbox')el.checked=on;else if(el.dataset.btn)el.innerHTML=`${ic('scale')}${on?'Remove from compare':'Add to compare'}`});
+  chrome(route());tray()}
+const ACT={
+ 'toggle-compare'(el){const id=el.dataset.id,i=UI.compare.indexOf(id);
+  if(i>=0)UI.compare.splice(i,1);else{if(UI.compare.length>=3){toast('You can compare up to three stalls. Remove one first.','bad');if(el.type==='checkbox')el.checked=false;return}UI.compare.push(id)}
+  if(route().name==='compare')render();else syncCompare()},
+ 'clear-compare'(){UI.compare=[];render()},
+ 'remove-compare'(el){UI.compare=UI.compare.filter(x=>x!==el.dataset.id);if(route().name==='compare')render();else syncCompare()},
+ 'demo-compare'(){UI.compare=['v1','v4','v2'];go('compare')},
+ 'cat-go'(el){UI.cats=[el.dataset.cat];UI.q='';UI.area='';go('explore')},
+ 'cat-toggle'(el){const k=el.dataset.cat,i=UI.cats.indexOf(k);i>=0?UI.cats.splice(i,1):UI.cats.push(k);el.setAttribute('aria-pressed',UI.cats.includes(k));renderResults()},
+ 'clear-filters'(){Object.assign(UI,{q:'',cats:[],area:'',official:false,min:0});$('#app').innerHTML=viewExplore();renderResults()},
+ view(el){UI.view=el.dataset.v;$$('[data-act="view"]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===UI.view));renderResults()},
+ 'map-pin'(el){UI.pin=el.dataset.id;renderResults()},
+ 'show-all'(el){UI.showAll[el.dataset.id]=true;render()},
+ 'focus-review'(el,e){e.preventDefault();const s=$('#review-form');s.scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>$('input[type=radio]',s)?.focus({preventScroll:true}),350)},
+ 'open-auth'(el){openAuth({tab:el.dataset.tab})},
+ 'auth-tab'(el){UI.authTab=el.dataset.tab;const a=UI.after;openModal(authHTML());UI.after=a},
+ 'close-modal'(el){closeModal()},
+ logout(){DB.session=null;commit();toast('Signed out.');go('home')},
+ 'admin-tab'(el){UI.adminTab=el.dataset.tab;go('admin');render()},
+ 'go-admin'(el){UI.adminTab=el.dataset.tab;if(!me()||me().role!=='admin'){go('admin');openAuth({after:()=>render()});return}go('admin');render()},
+ 'rep-filter'(el){UI.repFilter=el.dataset.f;$('#admin-body').innerHTML=adminBody()},
+ 'mod-filter'(el){UI.modFilter=el.dataset.f;$('#admin-body').innerHTML=adminBody()},
+ 'report-open'(el){reportModal(el.dataset.id)},
+ 'vendor-edit'(el){vendorModal(el.dataset.id)},
+ 'vendor-status'(el){const v=vendor(el.dataset.id);v.status=el.dataset.s;logAct(`Set ${v.name} to ${v.status}`);commit();toast(`${v.name} is now ${v.status==='approved'?'public':v.status}.`);render()},
+ mod(el){const r=DB.reviews.find(x=>x.id===el.dataset.id);r.status=el.dataset.to;if(r.status==='published')r.reason='';logAct(`Set a review of ${vendor(r.vendorId).name} to ${r.status}`);commit();toast(`Review ${r.status==='published'?'published':r.status}.`);render()},
+ 'verify-select'(el){UI.verifyId=el.dataset.id;render();$('#vpanel')?.scrollIntoView({behavior:'smooth',block:'start'})},
+ 'revoke-official'(el){const v=vendor(el.dataset.id);v.official=null;logAct(`Revoked official verification for ${v.name}`);commit();toast('Official verification removed.');render()},
+ 'report-again'(){UI.reportDone=null;render()},
+ 'rm-report-photo'(){DRAFT.report.photo=null;$('#photo-prev').innerHTML=''},
+ 'rm-reg-photo'(el){DRAFT.reg.images.splice(+el.dataset.i,1);$('#reg-prev').innerHTML=thumbs(DRAFT.reg.images,'rm-reg-photo')},
+ copy(el){const t=el.dataset.text;(navigator.clipboard?.writeText(t)||Promise.reject()).then(()=>toast('Copied.')).catch(()=>{const s=document.createRange();s.selectNodeContents(el.previousElementSibling||el);toast('Copy is blocked here. Select the reference and copy it manually.','bad')})},
+ 'to-top'(){window.scrollTo({top:0,behavior:'smooth'})},
+ 'reset-demo'(){try{localStorage.removeItem(KEY)}catch(e){}DB=seed();save();UI.compare=[];UI.reportDone=null;toast('Demo data restored.');go('home');render()}
+};
+document.addEventListener('click',e=>{
+  if(e.target.id==='modal'){closeModal();return}
+  const el=e.target.closest('[data-act],[data-go]');if(!el)return;
+  if(el.dataset.go){if($('#modal').hidden===false)closeModal();go(el.dataset.go);return}
+  const fn=ACT[el.dataset.act];if(fn){if(el.tagName==='A'&&el.dataset.act==='close-modal'){closeModal();return}fn(el,e)}});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!$('#modal').hidden)closeModal();
+  if((e.key==='Enter'||e.key===' ')&&e.target.matches('.pin,tr.click')){e.preventDefault();e.target.click()}});
+document.addEventListener('submit',e=>{const f=e.target.closest('form[data-form]');if(!f)return;e.preventDefault();FORM[f.dataset.form]?.(f,e)});
+document.addEventListener('input',e=>{if(e.target.id==='fq'){UI.q=e.target.value;renderResults()}});
+document.addEventListener('change',async e=>{
+  const t=e.target;
+  if(t.id==='farea'){UI.area=t.value;renderResults()}
+  else if(t.id==='fmin'){UI.min=+t.value;renderResults()}
+  else if(t.id==='foff'){UI.official=t.checked;renderResults()}
+  else if(t.id==='fsort'){UI.sort=t.value;renderResults()}
+  else if(t.id==='photo'||t.id==='regimg'){
+    const reg=t.id==='regimg',errEl=t.closest('form').querySelector('[data-err="photo"]');errEl.hidden=true;
+    try{for(const file of [...t.files]){if(reg&&DRAFT.reg.images.length>=3)throw new Error('You can add up to 3 photos.');const url=await readImage(file);if(reg)DRAFT.reg.images.push(url);else DRAFT.report.photo=url}
+      if(reg)$('#reg-prev').innerHTML=thumbs(DRAFT.reg.images,'rm-reg-photo');else $('#photo-prev').innerHTML=thumbs([DRAFT.report.photo],'rm-report-photo')}
+    catch(err){errEl.hidden=false;errEl.innerHTML=ic('alert')+esc(err.message);toast(err.message,'bad')}
+    t.value=''}});
+
+/* ============ CHROME + RENDER ============ */
+function chrome(r){
+  const u=me(),pc=pendingCount();
+  const items=[['explore','Explore','search'],['compare','Compare','scale'],['report','Report','flag'],['register','Vendors','store'],['admin','Admin','lock']];
+  $('#nav').innerHTML=items.map(([k,l,i])=>`<a href="#${k}" ${(r.name===k||(k==='report'&&r.name==='report'))?'aria-current="page"':''}>${ic(i)}${l}${k==='compare'&&UI.compare.length?`<span class="count">${UI.compare.length}</span>`:''}${k==='admin'&&u?.role==='admin'&&(pc.rep+pc.mod+pc.ven)?`<span class="count">${pc.rep+pc.mod+pc.ven}</span>`:''}</a>`).join('');
+  $('#who').innerHTML=u?`<button class="btn btn-line btn-sm" data-go="account" aria-label="My activity, signed in as ${esc(u.name)}"><span class="avatar" style="width:26px;height:26px;font-size:.75rem">${inits(u.name)}</span><span>${esc(u.name.split(' ')[0])}</span></button>`:`<button class="btn btn-primary btn-sm" data-act="open-auth" data-tab="in">Sign in</button>`}
+function tray(){
+  const t=$('#tray'),r=route();if(!UI.compare.length||r.name==='compare'){t.hidden=true;return}
+  t.hidden=false;t.innerHTML=`<div class="tray-in"><span class="small" style="font-weight:600">Compare</span>${UI.compare.map(id=>`<span class="tchip">${esc(vendor(id)?.name)}<button data-act="remove-compare" data-id="${id}" aria-label="Remove ${esc(vendor(id)?.name)}">${ic('x')}</button></span>`).join('')}<span style="flex:1"></span>${UI.compare.length<2?'<span class="small">Add one more stall</span>':''}<button class="btn btn-mark btn-sm" ${UI.compare.length<2?'disabled':''} data-go="compare">${ic('scale')}Compare ${UI.compare.length}</button></div>`}
+function render(){
+  const t0=performance.now(),r=route();
+  if(r.name==='report'&&r.arg&&lastHash!==location.hash){DRAFT.report.vendorId=r.arg;UI.reportDone=null}
+  chrome(r);
+  const V={home:viewHome,explore:viewExplore,compare:viewCompare,report:viewReport,register:viewRegister,account:viewAccount,admin:viewAdmin};
+  $('#app').innerHTML=r.name==='vendor'?viewVendor(r.arg):(V[r.name]||viewHome)();
+  if(r.name==='explore')renderResults();
+  $('#foot').innerHTML=foot();tray();
+  if(lastHash!==location.hash){window.scrollTo(0,0);lastHash=location.hash}
+  window.__renderMs=Math.round(performance.now()-t0)}
+window.addEventListener('hashchange',()=>{if(!$('#modal').hidden)closeModal();render()});
+load();render();
+['input','change'].forEach(ev=>document.addEventListener(ev,e=>{const t=e.target;if(t.getAttribute&&t.getAttribute('aria-invalid')==='true'){t.removeAttribute('aria-invalid');const er=t.closest('.field')?.querySelector('[data-err]');if(er)er.hidden=true}}));
+</script>
+<script>
+/* ===== DineSafe Enhanced v2 — pure JS enhancements ===== */
+(function(){
+  "use strict";
+  /* 1) Theme toggle (light / dark, saved) */
+  try{
+    var saved=localStorage.getItem('DineSafe.theme');
+    if(saved) document.documentElement.dataset.theme=saved;
+  }catch(e){}
+  function themeBtn(){
+    if(document.getElementById('ds-theme')) return;
+    var b=document.createElement('button'); b.id='ds-theme'; b.type='button';
+    function paint(){ var d=document.documentElement.dataset.theme==='dark'||(!document.documentElement.dataset.theme&&(window.matchMedia?matchMedia('(prefers-color-scheme: dark)').matches:false)); b.textContent=d?'\u2600':'\u263E'; b.title=d?'Switch to light mode':'Switch to dark mode'; b.setAttribute('aria-label',b.title); }
+    b.addEventListener('click',function(){
+      var nowDark=document.documentElement.dataset.theme==='dark'||(!document.documentElement.dataset.theme&&(window.matchMedia?matchMedia('(prefers-color-scheme: dark)').matches:false));
+      document.documentElement.dataset.theme=nowDark?'light':'dark';
+      try{localStorage.setItem('DineSafe.theme',document.documentElement.dataset.theme)}catch(e){}
+      paint();
+    });
+    paint();
+    var who=document.getElementById('who'); if(who) who.parentNode.insertBefore(b,who);
+  }
+  /* 2) Scroll progress + header shadow + back-to-top */
+  var topBtn=document.getElementById('ds-top');
+  topBtn.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'})});
+  addEventListener('scroll',function(){
+    var h=document.documentElement, max=h.scrollHeight-h.clientHeight;
+    document.getElementById('ds-progress').style.width=(max>0?(h.scrollTop/max*100):0)+'%';
+    document.querySelector('.site-head').classList.toggle('ds-scrolled',h.scrollTop>8);
+    topBtn.classList.toggle('show',h.scrollTop>600);
+  },{passive:true});
+  /* 3) Reveal-on-scroll + animated counters */
+  var io=('IntersectionObserver' in window)?new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target)}})},{threshold:.08}):null;
+  function animateCount(el){
+    if(el.dataset.done) return; el.dataset.done='1';
+    var target=parseFloat(el.textContent); if(isNaN(target)) return;
+    var t0=performance.now(), dur=900;
+    (function step(t){ var p=Math.min(1,(t-t0)/dur); el.textContent=Math.round(target*(1-Math.pow(1-p,3))); if(p<1) requestAnimationFrame(step); else el.textContent=target; })(t0);
+  }
+  /* 4) Home insights — real data from the app itself, nothing invented */
+  function insights(){
+    var app=document.getElementById('app'); if(!app||!app.querySelector('.hero')||document.getElementById('ds-insights')) return;
+    try{
+      var av=approved(), dist={'Excellent':0,'Good':0,'Fair':0,'Needs improvement':0,'No rating':0};
+      av.forEach(function(v){ var p=primary(v); if(!p){dist['No rating']++;return} var s=p.score; dist[s>=4.5?'Excellent':s>=3.8?'Good':s>=3?'Fair':'Needs improvement']++; });
+      var max=Math.max(1,Math.max.apply(null,Object.values(dist)));
+      var areas={}; av.forEach(function(v){areas[v.area]=(areas[v.area]||0)+1});
+      var topAreas=Object.entries(areas).sort(function(a,b){return b[1]-a[1]}).slice(0,5);
+      var trend=av.slice().sort(function(a,b){return community(b).n-community(a).n}).slice(0,4);
+      var sec=document.createElement('section'); sec.className='section alt'; sec.id='ds-insights';
+      sec.innerHTML='<div class="wrap"><div class="section-head"><div><h2>Live insights from the data</h2><p>Computed right now from the stalls, inspections and assessments inside this app — updated automatically when the data changes.</p></div></div>'
+        +'<div class="ds-insights">'
+        +'<div class="card"><h3 style="margin-bottom:12px">Ratings distribution</h3>'+Object.entries(dist).map(function(e){return '<div class="ds-bar"><span class="muted">'+e[0]+'</span><span class="track"><span class="fill" style="display:block;width:'+(e[1]/max*100)+'%"></span></span><b class="num">'+e[1]+'</b></div>'}).join('')+'</div>'
+        +'<div class="card"><h3 style="margin-bottom:12px">Stalls by area</h3>'+topAreas.map(function(e){return '<div class="ds-bar"><span class="muted">'+esc(e[0])+'</span><span class="track"><span class="fill" style="display:block;width:'+(e[1]/Math.max(1,topAreas[0][1])*100)+'%"></span></span><b class="num">'+e[1]+'</b></div>'}).join('')+'<p class="small muted" style="margin-top:10px">Press <span class="ds-kbd">/</span> anywhere to jump to search.</p></div>'
+        +'<div class="card"><h3 style="margin-bottom:12px">Most assessed stalls</h3>'+trend.map(function(v){var c=community(v);return '<div class="practice"><div style="min-width:0;flex:1"><b>'+esc(v.name)+'</b><div class="small muted">'+esc(v.area)+' · '+c.n+' assessments</div></div><a class="btn btn-line btn-sm" href="#vendor-'+v.id+'">View</a></div>'}).join('')+'</div>'
+        +'</div></div>';
+      var anchor=app.querySelector('.hero'); anchor.parentNode.insertBefore(sec,anchor.nextSibling);
+    }catch(e){}
+  }
+  /* 5) Demo-account helper inside the sign-in modal (for class presentation) */
+  function demoBox(){
+    var m=document.getElementById('modal'); if(!m||m.hidden||m.querySelector('.ds-demo')) return;
+    var form=m.querySelector('form[data-form="signin"]'); if(!form) return;
+    var box=document.createElement('div'); box.className='ds-demo';
+    box.innerHTML='<b>Demo accounts — click to fill (presentation)</b><div class="row">'
+      +'<button type="button" class="btn btn-line btn-sm" data-demo="admin@dinesafe.demo|Admin@123">Admin</button>'
+      +'<button type="button" class="btn btn-line btn-sm" data-demo="hamna@dinesafe.demo|hamna@1234">Customer</button>'
+      +'<button type="button" class="btn btn-line btn-sm" data-demo="sheheryar@dinesafe.demo|Vendor@123">Vendor</button></div>';
+    box.addEventListener('click',function(e){ var b=e.target.closest('[data-demo]'); if(!b) return; var p=b.dataset.demo.split('|'); form.elements.a_email.value=p[0]; form.elements.a_password.value=p[1]; });
+    form.appendChild(box);
+  }
+  function enhance(){
+    themeBtn(); insights(); demoBox();
+    document.querySelectorAll('#app .card,#app .vcard,#app .step,#app .kpi').forEach(function(el){ if(!el.classList.contains('rv')){ el.classList.add('rv'); if(io) io.observe(el); else el.classList.add('in'); } });
+    document.querySelectorAll('.hero-facts b').forEach(animateCount);
+  }
+  new MutationObserver(enhance).observe(document.getElementById('app'),{childList:true});
+  new MutationObserver(demoBox).observe(document.getElementById('modal'),{childList:true,attributes:true,attributeFilter:['hidden']});
+  document.addEventListener('keydown',function(e){
+    if((e.key==='/'||((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k')) && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){
+      e.preventDefault(); var s=document.getElementById('hq')||document.getElementById('fq'); if(s){s.focus(); s.scrollIntoView({block:'center',behavior:'smooth'});}
+    }
+  });
+
+  document.addEventListener('change',function(e){
+    var s=e.target.closest&&e.target.closest('[data-cmp-slot]'); if(!s) return;
+    var vals=$$('[data-cmp-slot]').map(function(x){return x.value}).filter(Boolean);
+    UI.compare=Array.from(new Set(vals)).slice(0,3);
+    render();
+  });
+  enhance();
+})();
+
+</script>
+</body>
+</html>
